@@ -1,16 +1,16 @@
 {
-  "name": "claude-code-wrapped",
+  "name": "year-wrapped",
   "owner": {
     "name": "Philip Thonbo"
   },
   "metadata": {
-    "description": "Claude Code Wrapped: your year with Claude Code as a shareable story."
+    "description": "Year Wrapped: your year of building with AI agents as a shareable story."
   },
   "plugins": [
     {
       "name": "wrapped",
       "source": "./plugin",
-      "description": "Your year with Claude Code as a shareable Wrapped story, plus head-to-head links. Reads your local history, uploads nothing."
+      "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. Open format, nothing uploaded."
     }
   ]
 }

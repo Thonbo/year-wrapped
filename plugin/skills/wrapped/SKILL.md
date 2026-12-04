@@ -1,37 +1,35 @@
 ---
 name: wrapped
-description: Make the user's Claude Code Wrapped, a year-in-review story of their Claude Code use, and head-to-head links against friends. Use when the user types /wrapped, asks for their Claude Code Wrapped or year in review, or pastes a yearwrapped.thonbo.com link to compare against.
+description: Make the user's Year Wrapped, a year-in-review story of building with AI agents (Claude Code, Codex and others), and head-to-head scoreboards against other people's wrapped.json. Use when the user types /wrapped, asks for their Year Wrapped, AI Wrapped, Claude Code Wrapped or year in review, or mentions yearwrapped.thonbo.com.
 ---
 
-# Claude Code Wrapped
+# Year Wrapped
 
-Turn the user's local Claude Code history into a shareable Wrapped link. The script reads `~/.claude` on this computer, prints totals, and packs them into a link. Nothing is uploaded: the stats live in the part of the link after `#`.
+Turn the user's local AI agent history into `wrapped.json` (counts only, open format), `wrapped.html` (the story) and, with `--vs`, `head-to-head.html`. Nothing is uploaded. The full agent instructions live at https://yearwrapped.thonbo.com/llms.txt; this skill bundles the same script.
 
 ## Steps
 
-1. Ask for the user's first name if you don't know it. If they pasted a friend's yearwrapped.thonbo.com link, keep it for `--vs`.
-2. Run the bundled script with Python 3 (`python3` on macOS and Linux, `python` on Windows):
+1. Ask for the user's first name if you don't know it. Tell them the script reads `~/.claude` and `~/.codex` on this computer and saves counts only.
+2. Run the bundled script with Python 3 (`python3` on macOS and Linux, `python` on Windows) in a folder the user picks, or a new one:
 
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/wrapped/collect.py" --name "<first name>"
    ```
 
-   Add `--vs "<friend's link>"` when they gave you one.
-3. The output lists their top projects. Before you give them the link, show those project names and ask whether any should be hidden, since a link can be shared publicly. Client or employer names are the usual ones. Rerun with `--hide "name one,name two"`, or `--hide-all-projects`.
-4. Give them the link, and say they can open it, share it, or send it to a friend with "Challenge a friend" on the last card.
+   For a head-to-head add `--vs <url or path of someone's wrapped.json>`. `--vs https://yearwrapped.thonbo.com` compares with Philip, the author.
+3. The output lists their top projects. Before anything is shared, show those names and ask whether any should be hidden (clients and employers usually should). Rerun with `--hide "name one,name two"` or `--hide-all-projects`.
+4. Open the result with `--open`, or open `head-to-head.html` / `wrapped.html` yourself.
+5. To share: they publish `wrapped.json` anywhere, and others view it at `https://yearwrapped.thonbo.com/?src=<url>`.
+
+## Other AI tools
+
+If the user also builds with tools the script doesn't read (Cursor, Gemini CLI, Copilot and so on) and you can read that tool's local history with their permission, follow "The user uses other AI tools" in https://yearwrapped.thonbo.com/llms.txt: add an `agents` entry with counts only, then `--render wrapped.json`.
 
 ## More than one computer
 
-Claude Code keeps history per computer, not per account. If the user works on several machines, have them run this on each other computer:
-
-```
-curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python3 collect.py --export other-computer.json
-```
-
-(On Windows: `curl.exe` and `python`.) Then, on this computer, add `--add <path to other-computer.json>` to the command in step 2. Repeat `--add` for each file.
+History is kept per computer, not per account. On each other computer: download `https://yearwrapped.thonbo.com/collect.py` and run `python3 collect.py --export other.json`. Then add `--add <path>` to step 2.
 
 ## Notes
 
-- Token spend is an estimate at Claude API list prices, not what a subscription costs.
-- If the script finds no history for this year, say so and stop. Don't invent numbers.
+- Spend is the same tokens at public API list prices, not what a subscription costs.
+- If no history is found for this year, say so and stop. Don't invent numbers.

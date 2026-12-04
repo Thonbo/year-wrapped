@@ -1,79 +1,78 @@
-# Claude Code Wrapped
+# Year Wrapped
 
-Your year with Claude Code, told as a tap-through story, plus head-to-head scoreboards against your friends.
+Your year of building with AI, told as a tap-through story, with head-to-head scoreboards against anyone who publishes theirs.
 
 **See one: [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com)** · **Make yours: [yearwrapped.thonbo.com/make.html](https://yearwrapped.thonbo.com/make.html)**
 
-It's built from your own local Claude Code history. Nothing is uploaded: the script packs your totals into the part of the link after `#`, which browsers never send to a server.
+- **Any agent, any model.** Reads Claude Code and Codex out of the box. Other tools can be added by your agent, following [`llms.txt`](site/llms.txt).
+- **Open format.** Your result is a plain `wrapped.json` with counts only ([schema](site/schema/v1), [example](site/wrapped.json)). No prompt text, no file contents.
+- **Nothing uploaded.** Everything runs on your computer. The site reads a dropped file in your browser.
 
 ## Make yours
 
-### Let Claude Code do it
-
-Paste this into Claude Code:
+Ask your coding agent:
 
 ```text
-Make my Claude Code Wrapped. Download https://yearwrapped.thonbo.com/collect.py and run it with python, using --name and my first name. Before you show me the link, list my top projects and ask whether any names should be hidden (then rerun with --hide).
+Make my Year Wrapped from yearwrapped.thonbo.com and put me head to head with Philip.
 ```
 
-Or install it as a plugin and type `/wrapped`:
+It reads [`/llms.txt`](https://yearwrapped.thonbo.com/llms.txt), runs the collector on your history, asks which project names to hide, and opens your Wrapped and the scoreboard.
 
-```text
-/plugin marketplace add Thonbo/claude-code-wrapped
-/plugin install wrapped@claude-code-wrapped
-```
-
-### Or run it yourself
+Or run it yourself:
 
 ```bash
 curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python3 collect.py --name "Your name" --open
+python3 collect.py --name "Your name" --vs https://yearwrapped.thonbo.com --open
 ```
 
 On Windows, use `curl.exe` and `python`. Python 3.8 or newer, no packages.
 
+In Claude Code you can also install it as a plugin and type `/wrapped`:
+
+```text
+/plugin marketplace add Thonbo/year-wrapped
+/plugin install wrapped@year-wrapped
+```
+
+### Options
+
 | Option | What it does |
 |---|---|
 | `--name "Ana"` | Your first name on the cards |
+| `--vs <url or file>` | Writes `head-to-head.html` against someone's wrapped.json (a site URL works if it publishes `/wrapped.json`) |
 | `--hide "client-a,client-b"` | Shows these projects as "Private project" |
-| `--show "a,b"` | Shows only these project names and hides the rest |
+| `--show "a,b"` | Shows only these project names |
 | `--hide-all-projects` | No project names at all |
-| `--export pc.json` | Saves this computer's stats to combine on another computer |
-| `--add pc.json` | Combines stats exported on another computer (repeatable) |
-| `--vs "<link>"` | Prints a head-to-head link against a friend's Wrapped |
+| `--export pc.json` / `--add pc.json` | Combine computers: export on one, add on the other |
+| `--render wrapped.json` | Rebuild the pages from an edited wrapped.json |
+| `--out <folder>` | Where to write the files (default: current folder) |
 | `--year 2025` | Another year |
-| `--open` | Opens the link in your browser |
+| `--open` | Open the result in your browser |
 
-### More than one computer
+## Sharing and head to head
 
-Claude Code keeps history on each computer, not in your account. Run `--export` on each other computer, copy the files over, and `--add` them.
+Publish your `wrapped.json` anywhere: your own site, a gist, a repo. Then:
+
+- `https://yearwrapped.thonbo.com/?src=<url>` plays it as a story
+- `https://yearwrapped.thonbo.com/vs.html?a=<url>&b=<url>` puts two side by side
+- or drop the file on either page; it's read in the browser and never uploaded
 
 ## What it counts
 
-From `~/.claude/projects` (session transcripts), `~/.claude/history.jsonl` (the prompt log, which often goes back further than the transcripts) and Claude desktop Cowork sessions:
-
-- prompts you typed, words, sessions, active days and longest streak
-- hours, weekdays and months
-- projects (folder names), Claude's tools, models and the file types it edited
-- tokens, and spend estimated at Claude API list prices
-- Codex, if you use it (`~/.codex`): prompts you typed into Codex, background jobs other tools handed it (like Claude rendering images through `codex exec`), and images it generated
-
-Prompts and file contents never leave your computer. Only the counts go into the link.
-
-## Head to head
-
-Every Wrapped ends with **Challenge a friend**, which opens `vs.html#b=<your stats>`. Your friend runs the script with `--vs` (or pastes their own link), and gets `vs.html#a=<theirs>&b=<yours>`: a scoreboard with both sets of stats in the link. No accounts, no database.
+| Source | What |
+|---|---|
+| Claude Code: `~/.claude/projects`, `~/.claude/history.jsonl`, Claude desktop Cowork sessions | prompts, words, sessions, days and hours, projects, models, tools, file types edited, tokens, spend at API list prices |
+| Codex: `~/.codex/sessions`, `~/.codex/generated_images` | prompts you typed, background jobs other agents or scripts handed it (`codex exec`), models, images generated, tokens |
+| Anything else | Added by your agent as an `agents` entry, see `llms.txt` |
 
 ## Layout
 
 ```text
-plugin/skills/wrapped/collect.py   the collector (also served at /collect.py)
-plugin/skills/wrapped/SKILL.md     the /wrapped skill
-site/                              the static site: index.html (story), vs.html (scoreboard), make.html
+plugin/skills/wrapped/collect.py   the collector (served at /collect.py)
+plugin/skills/wrapped/SKILL.md     the /wrapped skill for Claude Code
+site/                              the static site: story (index), head to head (vs), make, llms.txt, schema
 netlify.toml                       publishes site/ and copies collect.py into it
 ```
-
-To host your own page, run `collect.py --out site/data.js` and deploy `site/`.
 
 ## Credits
 

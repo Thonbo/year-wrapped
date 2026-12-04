@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""Claude Code Wrapped: turns your local Claude Code history into a shareable year in review.
+"""Year Wrapped: your year of building with AI, from the history your coding agents keep on this computer.
 
-Reads only files on this computer (~/.claude) and sends nothing anywhere. Your stats are
-packed into the link it prints; the link's #fragment never reaches the web server.
+Reads Claude Code (~/.claude) and Codex (~/.codex) history. Writes three files next to it:
+  wrapped.json        your stats in the open Year Wrapped format (https://yearwrapped.thonbo.com/llms.txt)
+  wrapped.html        your Wrapped as a story, open it in a browser
+  head-to-head.html   with --vs: you against someone else's wrapped.json
 
-  python3 collect.py --name "Your name"            # print your Wrapped link
-  python3 collect.py --export pc.json              # save this computer's stats to merge later
-  python3 collect.py --add pc.json --name "You"    # combine with another computer's stats
-  python3 collect.py --hide "client-a,client-b"    # hide project names (or --hide-all-projects)
-  python3 collect.py --vs "<friend's link>"        # print a head-to-head link
+Nothing is uploaded. Only counts are saved: no prompt text, no file contents.
 
-Needs Python 3.8+, no packages. Works on macOS, Linux and Windows.
+  python3 collect.py --name "Ana" --open
+  python3 collect.py --name "Ana" --vs https://yearwrapped.thonbo.com/wrapped.json --open
+  python3 collect.py --export laptop.json          # on another computer, then: --add laptop.json
+  python3 collect.py --hide "client-a,client-b"    # or --hide-all-projects
+
+Python 3.8+, no packages. macOS, Linux and Windows.
 """
-import argparse, base64, collections, datetime as dt, glob, json, os, platform, sys, webbrowser, zlib
+import argparse, collections, datetime as dt, glob, json, os, platform, sys, urllib.request, webbrowser
 
 SITE = "https://yearwrapped.thonbo.com/"
+SCHEMA = "https://yearwrapped.thonbo.com/schema/v1"
 HOME = os.path.expanduser("~")
+C = collections.Counter
 
-# API list prices per million tokens: input, output, cache read, cache write (5-minute)
+# Claude API list prices per million tokens: input, output, cache read, cache write (5-minute)
 PRICES = {
     "claude-fable-5-2": (8, 40, .20, 10), "claude-fable-5-1": (10, 50, 1, 12.5), "claude-fable-5": (10, 50, 1, 12.5),
     "claude-opus-5-5": (4, 20, .20, 5), "claude-opus-5": (5, 25, .50, 6.25),
@@ -29,7 +34,8 @@ FAMILY = {"fable": (10, 50, 1, 12.5), "mythos": (10, 50, 1, 12.5), "opus": (5, 2
 EXT = {".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript",
        ".py": "Python", ".css": "CSS", ".scss": "CSS", ".html": "HTML", ".md": "Markdown", ".kt": "Kotlin",
        ".swift": "Swift", ".go": "Go", ".rs": "Rust", ".rb": "Ruby", ".java": "Java", ".cs": "C#", ".php": "PHP",
-       ".sh": "Shell", ".ps1": "PowerShell", ".sql": "SQL", ".json": "JSON", ".yml": "YAML", ".yaml": "YAML", ".glsl": "GLSL", ".vue": "Vue", ".svelte": "Svelte"}
+       ".sh": "Shell", ".ps1": "PowerShell", ".sql": "SQL", ".json": "JSON", ".yml": "YAML", ".yaml": "YAML",
+       ".glsl": "GLSL", ".vue": "Vue", ".svelte": "Svelte"}
 
 
 def price(model):
@@ -50,30 +56,38 @@ def project_of(cwd):
     return name.replace("-", " ") if name.count("-") > 1 and " " not in name else name
 
 
-def transcript_files():
-    roots = [os.path.join(HOME, ".claude", "projects")]
+def when(ts):
+    if isinstance(ts, (int, float)): return dt.datetime.fromtimestamp(ts / 1000)
+    return dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone()
+
+
+def new_raw(year):
+    return {"format": "yearwrapped-export/1", "machine": platform.node() or "computer", "year": year,
+            "prompts": 0, "words": 0, "days": C(), "hours": [0] * 24, "weekdays": [0] * 7, "months": [0] * 12,
+            "projects": C(), "agents": {}}
+
+
+def add_prompt(R, t, text, proj):
+    R["prompts"] += 1; R["words"] += len(text.split())
+    R["days"][t.date().isoformat()] += 1; R["hours"][t.hour] += 1
+    R["weekdays"][t.weekday()] += 1; R["months"][t.month - 1] += 1
+    if proj: R["projects"][proj] += 1
+
+
+# ---------- Claude Code ----------
+
+def claude_files():
     app = {"Darwin": os.path.join(HOME, "Library", "Application Support", "Claude"),
-           "Windows": os.path.join(os.environ.get("APPDATA", ""), "Claude")}.get(platform.system(),
-           os.path.join(HOME, ".config", "Claude"))
-    files = glob.glob(os.path.join(roots[0], "*", "*.jsonl"))
+           "Windows": os.path.join(os.environ.get("APPDATA", ""), "Claude")}.get(platform.system(), os.path.join(HOME, ".config", "Claude"))
+    files = glob.glob(os.path.join(HOME, ".claude", "projects", "*", "*.jsonl"))
     files += glob.glob(os.path.join(app, "local-agent-mode-sessions", "**", ".claude", "projects", "*", "*.jsonl"), recursive=True)
     return files
 
 
-def collect(year):
-    A = {"v": 2, "machine": platform.node() or "computer", "year": year, "sessions": 0, "prompts": 0, "words": 0,
-         "days": collections.Counter(), "hours": [0] * 24, "weekdays": [0] * 7, "months": [0] * 12,
-         "projects": collections.Counter(), "tools": collections.Counter(), "langs": collections.Counter(),
-         "models": {}}
+def collect_claude(R, year):
+    A = {"vendor": "Anthropic", "prompts": 0, "sessions": 0, "days": C(), "models": {}, "tools": C(), "fileTypes": C()}
     seen = set()
-
-    def prompt(t, text, proj):
-        A["prompts"] += 1; A["words"] += len(text.split())
-        A["days"][t.date().isoformat()] += 1; A["hours"][t.hour] += 1
-        A["weekdays"][t.weekday()] += 1; A["months"][t.month - 1] += 1
-        if proj: A["projects"][proj] += 1
-
-    for f in transcript_files():
+    for f in claude_files():
         try: fh = open(f, encoding="utf-8", errors="ignore")
         except OSError: continue
         with fh:
@@ -82,7 +96,7 @@ def collect(year):
                 except ValueError: continue
                 ts = e.get("timestamp") or ""
                 if not ts.startswith(year): continue
-                t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone()
+                t = when(ts)
                 if e.get("sessionId"): seen.add(e["sessionId"])
                 msg = e.get("message") or {}
                 if e.get("type") == "user" and not e.get("isMeta"):
@@ -91,12 +105,12 @@ def collect(year):
                     elif isinstance(c, list) and not any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c):
                         text = " ".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text") or "[image]"
                     if text is not None and not text.lstrip().startswith(("<", "Caveat:")):
-                        prompt(t, text, project_of(e.get("cwd")))
+                        add_prompt(R, t, text, project_of(e.get("cwd"))); A["prompts"] += 1; A["days"][t.date().isoformat()] += 1
                 elif e.get("type") == "assistant":
                     m = msg.get("model") or ""
                     if m and not m.startswith("<"):
                         u = msg.get("usage") or {}
-                        r = A["models"].setdefault(m, [0, 0, 0, 0, 0])  # turns, in, out, cache read, cache write
+                        r = A["models"].setdefault(m, [0, 0, 0, 0, 0])  # turns, input, output, cache read, cache write
                         r[0] += 1; r[1] += u.get("input_tokens") or 0; r[2] += u.get("output_tokens") or 0
                         r[3] += u.get("cache_read_input_tokens") or 0; r[4] += u.get("cache_creation_input_tokens") or 0
                     for b in msg.get("content") or []:
@@ -109,35 +123,35 @@ def collect(year):
                             if not n.startswith("ccd_"): A["tools"][n] += 1
                             fp = (b.get("input") or {}).get("file_path")
                             if n in ("Write", "Edit") and fp:
-                                A["langs"][EXT.get(os.path.splitext(fp)[1].lower(), "Other")] += 1
-
-    # The prompt log keeps typed prompts longer than session files do: add sessions we have no transcript for.
-    hist = os.path.join(HOME, ".claude", "history.jsonl")
-    extra = set()
+                                A["fileTypes"][EXT.get(os.path.splitext(fp)[1].lower(), "Other")] += 1
+    # The prompt log keeps typed prompts longer than the session files: add sessions with no transcript left.
+    extra = set(); hist = os.path.join(HOME, ".claude", "history.jsonl")
     if os.path.exists(hist):
         for line in open(hist, encoding="utf-8", errors="ignore"):
             try: e = json.loads(line)
             except ValueError: continue
             sid, ts, text = e.get("sessionId"), e.get("timestamp"), e.get("display") or ""
             if not ts or sid in seen or text.startswith("/"): continue
-            t = dt.datetime.fromtimestamp(ts / 1000) if isinstance(ts, (int, float)) else dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone()
+            t = when(ts)
             if str(t.year) != year: continue
-            prompt(t, text, project_of(e.get("project")))
+            add_prompt(R, t, text, project_of(e.get("project"))); A["prompts"] += 1; A["days"][t.date().isoformat()] += 1
             if sid: extra.add(sid)
     A["sessions"] = len(seen) + len(extra)
-    return A
+    if A["prompts"] or A["models"]: R["agents"]["Claude Code"] = A
 
 
-def collect_codex(year):
-    """Codex CLI history in ~/.codex: sessions you typed into, and jobs another tool (often Claude) handed it."""
+# ---------- Codex ----------
+
+def collect_codex(R, year):
     root = os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex")
-    X = {"sessions": 0, "jobs": 0, "prompts": 0, "tokens": 0, "images": 0, "days": collections.Counter(), "models": collections.Counter()}
-    if not os.path.isdir(root): return X
+    if not os.path.isdir(root): return
+    A = {"vendor": "OpenAI", "prompts": 0, "sessions": 0, "backgroundJobs": 0, "images": 0, "tokens": 0,
+         "days": C(), "models": C(), "tools": C()}
     files = glob.glob(os.path.join(root, "sessions", "**", "*.jsonl"), recursive=True)
     files += glob.glob(os.path.join(root, "archived_sessions", "**", "*.jsonl"), recursive=True)
     seen = set()
     for f in files:
-        meta, last_total, prompts, day = None, 0, 0, None
+        meta, total, typed, tools, models = None, 0, [], C(), C()
         try: fh = open(f, encoding="utf-8", errors="ignore")
         except OSError: continue
         with fh:
@@ -146,136 +160,185 @@ def collect_codex(year):
                 except ValueError: continue
                 p = e.get("payload") or {}
                 if e.get("type") == "session_meta": meta = p
-                elif e.get("type") == "turn_context" and p.get("model"): X["models"][p["model"]] += 1
+                elif e.get("type") == "turn_context" and p.get("model"): models[p["model"]] += 1
                 elif p.get("type") == "token_count":
-                    tot = ((p.get("info") or {}).get("total_token_usage") or {}).get("total_tokens")
-                    if tot: last_total = tot
+                    total = ((p.get("info") or {}).get("total_token_usage") or {}).get("total_tokens") or total
+                elif e.get("type") == "response_item" and p.get("type") in ("custom_tool_call", "function_call"):
+                    tools[p.get("name") or "tool"] += 1
                 elif e.get("type") == "response_item" and p.get("type") == "message" and p.get("role") == "user":
                     text = " ".join(c.get("text", "") for c in p.get("content") or [] if isinstance(c, dict))
-                    if text.strip() and not text.lstrip().startswith(("<", "#")): prompts += 1
-        if not meta: continue
-        ts = meta.get("timestamp") or ""
+                    if text.strip() and not text.lstrip().startswith(("<", "#")): typed.append((e.get("timestamp"), text))
+        if not meta or not str(meta.get("timestamp", "")).startswith(year): continue
         sid = meta.get("id") or f
-        if not ts.startswith(year) or sid in seen: continue
+        if sid in seen: continue
         seen.add(sid)
-        day = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().date().isoformat()
-        X["days"][day] += 1; X["tokens"] += last_total
-        if meta.get("originator") == "codex_exec" or meta.get("source") == "exec": X["jobs"] += 1
-        else: X["sessions"] += 1; X["prompts"] += prompts
-    img = os.path.join(root, "generated_images")
-    for f in glob.glob(os.path.join(img, "**", "*"), recursive=True):
-        if os.path.isfile(f) and dt.datetime.fromtimestamp(os.path.getmtime(f)).year == int(year): X["images"] += 1
-    return X
+        day = when(meta["timestamp"]).date().isoformat()
+        A["days"][day] += 1; A["tokens"] += total; A["models"].update(models); A["tools"].update(tools)
+        if meta.get("originator") == "codex_exec" or meta.get("source") == "exec":
+            A["backgroundJobs"] += 1          # started by a script or another agent, not typed by you
+        else:
+            A["sessions"] += 1
+            for ts, text in typed:
+                add_prompt(R, when(ts or meta["timestamp"]), text, project_of(meta.get("cwd"))); A["prompts"] += 1
+    for f in glob.glob(os.path.join(root, "generated_images", "**", "*"), recursive=True):
+        if os.path.isfile(f) and dt.datetime.fromtimestamp(os.path.getmtime(f)).year == int(year): A["images"] += 1
+    if A["prompts"] or A["backgroundJobs"] or A["images"]: R["agents"]["Codex"] = A
 
+
+# ---------- combine, summarise, write ----------
 
 def merge(a, b):
-    for k in ("sessions", "prompts", "words"): a[k] += b[k]
-    for k in ("hours", "weekdays", "months"): a[k] = [x + y for x, y in zip(a[k], b[k])]
-    for k in ("days", "projects", "tools", "langs"): a[k] = collections.Counter(a[k]) + collections.Counter(b[k])
-    for m, r in b["models"].items():
-        a["models"][m] = [x + y for x, y in zip(a["models"].get(m, [0] * 5), r)]
-    ca, cb = a.setdefault("codex", {}), b.get("codex") or {}
-    for k in ("sessions", "jobs", "prompts", "tokens", "images"): ca[k] = ca.get(k, 0) + cb.get(k, 0)
-    for k in ("days", "models"): ca[k] = collections.Counter(ca.get(k) or {}) + collections.Counter(cb.get(k) or {})
-    a["machine"] = a["machine"] + " + " + b["machine"]
+    """Add one export to another: numbers add, lists add per position, dicts merge key by key."""
+    if isinstance(a, dict):
+        out = dict(a)
+        for k, v in b.items():
+            out[k] = merge(a[k], v) if k in a else v
+        return out
+    if isinstance(a, list): return [merge(x, y) for x, y in zip(a, b)]
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)): return a + b
+    if isinstance(a, str) and isinstance(b, str) and a != b: return a + " + " + b
     return a
 
 
-def summarise(A, name, hide, hide_all, show):
-    days = sorted(A["days"])
+def plain(x):
+    return {k: plain(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+
+def summarise(R, name, hide, hide_all, show):
+    days = sorted(k for k, v in R["days"].items() if v)
     best = cur = 0; prev = None
     for d in days:
         d = dt.date.fromisoformat(d)
         cur = cur + 1 if prev and (d - prev).days == 1 else 1
         best = max(best, cur); prev = d
-    y0 = dt.date(int(A["year"]), 1, 1)
-    daygrid = [0] * 366
-    for d, n in A["days"].items(): daygrid[(dt.date.fromisoformat(d) - y0).days] = n
-    while daygrid and daygrid[-1] == 0: daygrid.pop()
-
     letters = iter("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     def label(p):
         if hide_all or p.lower() in hide or (show and p.lower() not in show): return "Private project " + next(letters, "")
         return p
-    projects = [[label(p), n] for p, n in A["projects"].most_common(5)]
+    busiest = max(R["days"].items(), key=lambda kv: kv[1]) if R["days"] else ("", 0)
 
-    spend = 0.0; tok_out = tok_cache = 0; models = []
-    for m, (turns, i, o, cr, cw) in A["models"].items():
-        p = price(m); cost = (i * p[0] + o * p[1] + cr * p[2] + cw * p[3]) / 1e6 if p else 0
-        spend += cost; tok_out += o; tok_cache += cr + cw + i
-        models.append([m, turns, round(cost)])
-    models.sort(key=lambda r: -r[1])
-    busiest = max(A["days"].items(), key=lambda kv: kv[1]) if A["days"] else ("", 0)
+    agents, out_tok, ctx_tok, spend = [], 0, 0, 0.0
+    for an, A in R["agents"].items():
+        e = {"name": an, "vendor": A.get("vendor"), "prompts": A.get("prompts", 0), "sessions": A.get("sessions", 0),
+             "activeDays": len([v for v in A.get("days", {}).values() if v])}
+        if an == "Claude Code":
+            models, s_out, s_ctx, s_usd = [], 0, 0, 0.0
+            for m, (turns, i, o, cr, cw) in A["models"].items():
+                p = price(m); usd = (i * p[0] + o * p[1] + cr * p[2] + cw * p[3]) / 1e6 if p else None
+                models.append({"model": m, "turns": turns, "spendUSD": round(usd) if usd is not None else None})
+                s_out += o; s_ctx += i + cr + cw; s_usd += usd or 0
+            models.sort(key=lambda r: -r["turns"])
+            e.update(tokensOutput=s_out, tokensContext=s_ctx, spendUSD=round(s_usd), models=models[:6])
+            out_tok += s_out; ctx_tok += s_ctx; spend += s_usd
+        else:
+            e.update(backgroundJobs=A.get("backgroundJobs", 0), images=A.get("images", 0), tokensTotal=A.get("tokens", 0),
+                     spendUSD=None, models=[{"model": m, "turns": n} for m, n in C(A.get("models") or {}).most_common(4)])
+        e["tools"] = [{"name": n, "uses": u} for n, u in C(A.get("tools") or {}).most_common(5)]
+        if A.get("fileTypes"):
+            e["fileTypes"] = [{"name": n, "edits": u} for n, u in C(A["fileTypes"]).most_common(6) if n != "Other"][:5]
+        agents.append(e)
+    agents.sort(key=lambda a: -(a["prompts"] + a.get("backgroundJobs", 0)))
+
     return {
-        "v": 2, "n": name or "", "y": A["year"], "p": A["prompts"], "w": A["words"], "s": A["sessions"],
-        "ad": len(days), "st": best, "bd": list(busiest), "h": A["hours"], "wd": A["weekdays"], "m": A["months"],
-        "d": daygrid, "pr": projects, "pc": len(A["projects"]),
-        "t": [[t, n] for t, n in A["tools"].most_common(5)],
-        "l": [[l, n] for l, n in A["langs"].most_common(6) if l != "Other"][:5],
-        "mo": models[:5], "to": tok_out, "tc": tok_cache, "$": round(spend),
-        "cx": codex_summary(A.get("codex") or {}),
-        "f": days[0] if days else "", "e": days[-1] if days else "", "pcs": A["machine"].count("+") + 1,
+        "$schema": SCHEMA,
+        "name": name or None, "year": int(R["year"]),
+        "generated": dt.date.today().isoformat(),
+        "period": {"from": days[0] if days else None, "to": days[-1] if days else None},
+        "computers": R["machine"].count(" + ") + 1,
+        "totals": {"prompts": R["prompts"], "words": R["words"], "sessions": sum(a["sessions"] for a in agents),
+                   "activeDays": len(days), "longestStreak": best,
+                   "busiestDay": {"date": busiest[0], "prompts": busiest[1]},
+                   "tokensOutput": out_tok, "tokensContext": ctx_tok, "spendUSD": round(spend)},
+        "rhythm": {"byHour": R["hours"], "byWeekday": R["weekdays"], "byMonth": R["months"],
+                   "byDay": {d: R["days"][d] for d in days}},
+        "projects": {"count": len([p for p, v in R["projects"].items() if v]),
+                     "top": [{"name": label(p), "prompts": n} for p, n in C(R["projects"]).most_common(5)]},
+        "agents": agents,
     }
 
 
-def codex_summary(X):
-    if not (X.get("sessions") or X.get("jobs") or X.get("images")): return None
-    top = collections.Counter(X.get("models") or {}).most_common(1)
-    return {"s": X.get("sessions", 0), "p": X.get("prompts", 0), "j": X.get("jobs", 0), "t": X.get("tokens", 0),
-            "i": X.get("images", 0), "ad": len(X.get("days") or {}), "m": top[0][0] if top else ""}
+def page(kind, data, base):
+    """A local HTML page that renders with the site's open-source viewer and embeds the data inline."""
+    blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    title = "Year Wrapped" if kind == "story" else "Year Wrapped · head to head"
+    body = '<div class="deck" id="deck"></div>' if kind == "story" else '<div class="page" id="page"></div>'
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{base}site.css"></head><body class="{kind}">{body}
+<script>window.WRAPPED_LOCAL = {blob};</script>
+<script src="{base}wrapped.js"></script><script src="{base}{'story' if kind == 'story' else 'vs'}.js"></script></body></html>
+"""
 
 
-def encode(obj):
-    raw = zlib.compress(json.dumps(obj, separators=(",", ":")).encode(), 9)
-    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+def load_json(src):
+    if src.startswith(("http://", "https://")):
+        if "wrapped.json" not in src and not src.endswith(".json"): src = src.rstrip("/") + "/wrapped.json"
+        with urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "year-wrapped"}), timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    return json.load(open(src, encoding="utf-8"))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Claude Code Wrapped")
+    ap = argparse.ArgumentParser(description="Year Wrapped: your year of building with AI")
     ap.add_argument("--name", default="", help="your first name, shown on the cards")
     ap.add_argument("--year", default=str(dt.date.today().year))
-    ap.add_argument("--export", metavar="FILE", help="save this computer's stats to merge on another computer")
-    ap.add_argument("--add", metavar="FILE", action="append", default=[], help="merge stats exported on another computer")
-    ap.add_argument("--hide", default="", help="comma-separated project names to hide")
-    ap.add_argument("--show", default="", help="only show these project names, hide the rest")
+    ap.add_argument("--out", default=".", help="folder to write wrapped.json and the html pages to")
+    ap.add_argument("--export", metavar="FILE", help="save this computer's raw counts, to --add on another computer")
+    ap.add_argument("--add", metavar="FILE", action="append", default=[], help="combine an --export file from another computer")
+    ap.add_argument("--hide", default="", help="comma-separated project names to show as 'Private project'")
+    ap.add_argument("--show", default="", help="only show these project names")
     ap.add_argument("--hide-all-projects", action="store_true")
-    ap.add_argument("--vs", metavar="LINK", help="a friend's Wrapped link: prints your head-to-head link")
-    ap.add_argument("--out", metavar="FILE", help="also write a data.js file (for hosting your own page)")
-    ap.add_argument("--open", action="store_true", help="open the link in your browser")
+    ap.add_argument("--vs", metavar="URL_OR_FILE", help="someone's wrapped.json (or a site that publishes one) for a head-to-head")
+    ap.add_argument("--render", metavar="FILE", help="rebuild wrapped.html from an existing wrapped.json (after adding other agents to it)")
+    ap.add_argument("--open", action="store_true", help="open the result in your browser")
+    ap.add_argument("--site", default=SITE, help=argparse.SUPPRESS)
     a = ap.parse_args()
 
-    A = collect(a.year)
-    A["codex"] = collect_codex(a.year)
+    if a.render:
+        W = json.load(open(a.render, encoding="utf-8"))
+        hp = os.path.join(a.out, "wrapped.html")
+        open(hp, "w", encoding="utf-8").write(page("story", W, a.site))
+        print(f"  Wrote {hp}")
+        if a.vs:
+            vp = os.path.join(a.out, "head-to-head.html")
+            open(vp, "w", encoding="utf-8").write(page("vs", {"a": W, "b": load_json(a.vs)}, a.site)); print(f"  Wrote {vp}"); hp = vp
+        if a.open: webbrowser.open("file://" + os.path.abspath(hp).replace("\\", "/"))
+        return
+
+    R = new_raw(a.year)
+    collect_claude(R, a.year)
+    collect_codex(R, a.year)
     if a.export:
-        cx = A["codex"]
-        A2 = dict(A, days=dict(A["days"]), projects=dict(A["projects"]), tools=dict(A["tools"]), langs=dict(A["langs"]),
-                  codex=dict(cx, days=dict(cx["days"]), models=dict(cx["models"])))
-        json.dump(A2, open(a.export, "w", encoding="utf-8"))
-        print(f"Saved {A['prompts']} prompts from {A['machine']} to {a.export}. Copy it to your other computer and run:\n"
-              f"  python3 collect.py --add {os.path.basename(a.export)}")
+        json.dump(plain(R), open(a.export, "w", encoding="utf-8"))
+        print(f"Saved {R['prompts']:,} prompts from {R['machine']} to {a.export}.\n"
+              f"Copy it to your main computer and add --add {os.path.basename(a.export)} when you run this there.")
         return
     for f in a.add:
-        A = merge(A, json.load(open(f, encoding="utf-8")))
-    if not A["prompts"]:
-        sys.exit(f"No Claude Code history from {a.year} found in {os.path.join(HOME, '.claude')}.")
+        R = merge(plain(R), json.load(open(f, encoding="utf-8")))
+    R["days"], R["projects"] = C(R["days"]), C(R["projects"])
+    if not R["prompts"] and not R["agents"]:
+        sys.exit(f"No AI agent history from {a.year} found (looked in ~/.claude and ~/.codex).")
+
     low = lambda s: {x.strip().lower() for x in s.split(",") if x.strip()}
-    S = summarise(A, a.name, low(a.hide), a.hide_all_projects, low(a.show))
-    code = encode(S)
-    link = SITE + "#d=" + code
-    if a.out:
-        open(a.out, "w", encoding="utf-8").write("window.WRAPPED_CODE = " + json.dumps(code) + ";\n")
-    print(f"\n  {S['p']:,} prompts · {S['ad']} days · {S['s']} sessions · about ${S['$']:,} of tokens")
-    if S["cx"]:
-        c = S["cx"]
-        print(f"  Codex: {c['p']:,} prompts in {c['s']} sessions, {c['j']} jobs handed to it, {c['i']} images")
-    print(f"  Top projects: {', '.join(p for p, _ in S['pr'][:3])}  (hide names with --hide or --hide-all-projects)\n")
+    W = summarise(R, a.name, low(a.hide), a.hide_all_projects, low(a.show))
+    os.makedirs(a.out, exist_ok=True)
+    jp, hp = os.path.join(a.out, "wrapped.json"), os.path.join(a.out, "wrapped.html")
+    json.dump(W, open(jp, "w", encoding="utf-8"), indent=1)
+    open(hp, "w", encoding="utf-8").write(page("story", W, a.site))
+    t = W["totals"]
+    print(f"\n  {t['prompts']:,} prompts · {t['activeDays']} days · {t['sessions']} sessions · ~${t['spendUSD']:,} of Claude tokens")
+    print("  Agents: " + ", ".join(f"{g['name']} ({g['prompts']:,} prompts" + (f", {g['backgroundJobs']} background jobs" if g.get('backgroundJobs') else "") + ")" for g in W["agents"]))
+    print("  Top projects: " + ", ".join(p["name"] for p in W["projects"]["top"][:5]) + "   (hide names with --hide or --hide-all-projects)")
+    print(f"\n  Wrote {jp}\n  Wrote {hp}")
+    target = hp
     if a.vs:
-        other = a.vs.split("#d=")[-1].split("&")[0]
-        link = SITE + "vs.html#a=" + code + "&b=" + other
-        print("  Your head-to-head:\n  " + link + "\n")
-    else:
-        print("  Your Wrapped (your stats live in the link itself, nothing is uploaded):\n  " + link + "\n")
-    if a.open: webbrowser.open(link)
+        other = load_json(a.vs)
+        vp = os.path.join(a.out, "head-to-head.html")
+        open(vp, "w", encoding="utf-8").write(page("vs", {"a": W, "b": other}, a.site))
+        print(f"  Wrote {vp}  (you vs {other.get('name') or 'them'})")
+        target = vp
+    print("\n  Share wrapped.json to let others go head to head with you; drop it on yearwrapped.thonbo.com to view it there.\n")
+    if a.open: webbrowser.open("file://" + os.path.abspath(target).replace("\\", "/"))
 
 
 if __name__ == "__main__":

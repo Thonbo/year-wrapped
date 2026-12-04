@@ -1,9 +1,11 @@
 {
   "name": "wrapped",
-  "version": "1.0.0",
-  "description": "Your year with Claude Code as a shareable Wrapped story, plus head-to-head links. Reads your local history, uploads nothing.",
-  "author": { "name": "Philip Thonbo" },
+  "version": "2.0.0",
+  "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. Open format, nothing uploaded.",
+  "author": {
+    "name": "Philip Thonbo"
+  },
   "homepage": "https://yearwrapped.thonbo.com",
-  "repository": "https://github.com/Thonbo/claude-code-wrapped",
+  "repository": "https://github.com/Thonbo/year-wrapped",
   "license": "MIT"
 }

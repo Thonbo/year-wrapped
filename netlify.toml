@@ -6,3 +6,19 @@
   for = "/collect.py"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/schema/*"
+  [headers.values]
+    Content-Type = "application/schema+json"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/wrapped.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

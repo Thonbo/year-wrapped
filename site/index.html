@@ -1,121 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Claude Code Wrapped 2026</title>
-<meta name="description" content="Your year with Claude Code, told as a story. Made from your own local history: nothing is uploaded.">
-<meta property="og:title" content="Claude Code Wrapped 2026"><meta property="og:description" content="Your year with Claude Code, told as a story. Make yours and go head to head.">
+<title>Year Wrapped 2026 · Building with AI</title>
+<meta name="description" content="Your year of building with AI agents, told as a story. Open data format, works with Claude Code, Codex and any agent that can read its own history.">
+<meta property="og:title" content="Year Wrapped 2026 · Building with AI"><meta property="og:description" content="Ask your coding agent: Make my Year Wrapped from yearwrapped.thonbo.com">
+<link rel="alternate" type="application/json" href="wrapped.json" title="This Wrapped as open data">
+<link rel="help" href="llms.txt" title="Instructions for AI agents">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
-</head><body>
-<div class="deck" id="deck">
- <div class="top"><div class="bars" id="bars"></div><div class="meta"><span id="brand">Claude Code Wrapped · 2026</span><button class="pause" id="pause" aria-label="Pause">❚❚</button></div></div>
- <div id="cards"><p class="loading" style="padding:120px 28px">Unwrapping…</p></div>
- <div class="nav"><div id="prev"></div><div id="next"></div></div>
-</div>
-<script src="wrapped.js"></script><script>addEventListener("hashchange", () => location.reload());</script>
-<script src="data.js"></script>
-<script>
-(async () => {
-const {f, short, hr, model, DAYS, MONTHS, date, esc, persona, copy, SITE} = WR;
-const hashCode = WR.codeFrom(location.hash);
-const code = hashCode || window.WRAPPED_CODE;
-let W;
-try { W = WR.expand(await WR.decode(code)); }
-catch (e) { document.getElementById('cards').innerHTML = '<p class="loading" style="padding:120px 28px">This Wrapped link looks broken. <a href="make.html" style="color:#fff">Make your own →</a></p>'; return; }
-const visitor = !!hashCode;          // someone opened a shared link
-const me = W.name ? esc(W.name) : 'You';
-const owner = W.name ? esc(W.name) + "'s" : 'Your';
-const link = SITE + '#d=' + code;
-document.title = (W.name ? W.name + "'s " : '') + 'Claude Code Wrapped ' + W.year;
-
-const max = a => Math.max(...a);
-const label = n => esc(n.length > 18 ? n.slice(0, 17) + '…' : n);
-const list = (a, fmt, o = 1) => `<ol>${a.map(([n, v], i) => `<li><span class="n">${i + 1 + o}</span>${label(n)}<span class="v">${fmt(v)}</span></li>`).join('')}</ol>`;
-const dots = (n, h) => `<div class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i < h ? 'h' : ''}"></i>`).join('')}</div>`;
-const P = persona(W);
-const weekend = Math.round((W.weekdays[5] + W.weekdays[6]) / W.prompts * 100);
-
-// dot calendar from the first active week to the last active day
-const cs = new Date(W.first + 'T12:00:00'); cs.setDate(cs.getDate() - ((cs.getDay() + 6) % 7));
-const ce = new Date(W.last + 'T12:00:00'); let cal = '';
-for (const d = new Date(cs); d <= ce; d.setDate(d.getDate() + 1)) {
-  const k = d.toISOString().slice(0, 10), v = W.days[k];
-  cal += `<i class="${v ? 'h' : ''}" style="${v ? `opacity:${.35 + .65 * v / W.busiestDay[1]}` : ''}"></i>`;
-}
-const mm = max(W.months), first = W.months.findIndex(v => v), MON = MONTHS.map(m => m.slice(0, 3));
-const mcols = W.months.map((v, i) => i < first ? '' : `<div class="${i == W.topMonth ? 'pk' : ''}"><div class="st">${'<i></i>'.repeat(Math.max(v ? 1 : 0, Math.round(v / mm * 14)))}</div><span>${MON[i]}</span></div>`).join('');
-const novel = W.words > 70000 ? 'about the length of a novel' : W.words > 20000 ? 'about the length of a long essay collection' : 'and counting';
-const spendModels = W.models.filter(m => m[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 4).map(([m, , c]) => [model(m), c]);
-
-// [background, text colour, html, shapes]
-const C = [
- ['var(--coral)', '#120a06', `<div class="lead">${visitor ? `This is ${owner} year.` : `${me === 'You' ? 'Hey' : me}, it's that time again.`}</div><div class="mega">${W.year}</div><h2>${visitor ? 'Their' : 'Your'} year of building with Claude Code, told in prompts.</h2><p>Tap to start →</p>`,
-  `<div class="shape" style="background:var(--sun);width:300px;height:300px;left:-120px;top:-60px"></div><div class="shape ring" style="border-color:#120a06;width:300px;height:300px;right:-120px;bottom:-130px"></div>`],
- ['var(--cobalt)', '#fff', `<div class="lead">This year ${visitor ? me.toLowerCase() === 'you' ? 'they' : me : 'you'} typed</div><div class="mega">${f(W.prompts)}</div><h2>prompts to Claude.</h2><p>That's <b>${f(W.words)} words</b>, ${novel}, spread over <b>${f(W.sessions)} sessions</b>.</p>`,
-  `<div class="shape" style="background:var(--pink);width:220px;height:220px;right:-80px;top:110px"></div>${dots(120, Math.round(120 * Math.min(1, W.prompts / 4000)))}`],
- ['var(--sun)', '#141006', `<div class="lead">Showed up on</div><div class="mega">${W.activeDays}</div><h2>days.</h2><p>Longest run: <b>${W.streak} days in a row</b>. Biggest day: <b>${date(W.busiestDay[0])}</b>, with ${f(W.busiestDay[1])} prompts.</p><div class="cal">${cal}</div>`,
-  `<div class="shape" style="background:var(--coral);width:160px;height:160px;right:-50px;top:70px"></div>`],
- ['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">Peak hour</div><div class="mega">${hr(W.peakHour)}</div><div><div class="hist">${W.hours.map((v, i) => `<div class="${i == W.peakHour ? 'pk' : ''}" style="height:${3 + 97 * v / max(W.hours)}%;animation-delay:${i * 25}ms"></div>`).join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div><p style="color:#fff">Favourite day: <b>${DAYS[W.topDay]}</b>. ${weekend}% of prompts landed on a weekend.</p>`,
-  `<div class="shape ring" style="border-color:var(--mint);width:240px;height:240px;right:-110px;top:-70px"></div>`],
- ['var(--pink)', '#16060f', `<div class="lead">Coding personality</div><div class="mega" style="font-size:96px">${P[1]}</div><h2>${P[0]}</h2><p>${P[2]}</p>`,
-  `<div class="shape" style="background:var(--sun);width:340px;height:340px;right:-170px;bottom:-150px"></div>`],
- ['var(--lime)', '#0d1204', `<div class="lead">Hottest month</div><div class="mega sm">${MONTHS[W.topMonth]}</div><p><b>${f(W.months[W.topMonth])} prompts</b> in a single month.</p><div class="cols">${mcols}</div>`,
-  `<div class="shape" style="background:var(--cobalt);width:130px;height:130px;right:-30px;top:84px"></div>`],
- ['var(--coral)', '#120a06', `<div class="lead">#1 project</div><div class="mega sm">${label(W.projects[0][0])}</div><p>${f(W.projects[0][1])} prompts, out of <b>${W.projectCount} projects</b> this year.</p>${list(W.projects.slice(1, 5), f)}`,
-  `<div class="shape ring" style="border-color:#120a06;width:200px;height:200px;right:-90px;top:60px"></div>`],
- ['var(--cobalt)', '#fff', `<div class="lead">Claude's most-used tool</div><div class="mega sm">${esc(W.tools[0][0])}</div><p>Used <b>${f(W.tools[0][1])} times</b>.</p>${list(W.tools.slice(1, 5), f)}`,
-  `<div class="shape" style="background:var(--lime);width:180px;height:180px;right:-70px;bottom:-60px"></div>`],
- ...(W.langs.length ? [['var(--amber)', '#170c02', `<div class="lead">The files Claude touched most</div><div class="mega sm">${esc(W.langs[0][0])}</div><p><b>${f(W.langs[0][1])}</b> edits and new files.</p>${list(W.langs.slice(1, 5), f)}`,
-  `<div class="shape" style="background:var(--pink);width:150px;height:150px;left:-60px;top:70px"></div>`]] : []),
- ['var(--night)', 'var(--pink)', `<div class="lead" style="color:#fff">Main collaborator</div><div class="mega sm">${model(W.models[0][0])}</div><p style="color:#fff">It answered <b>${f(W.models[0][1])} times</b>.</p><div style="color:#fff">${list(W.models.slice(1).map(([m, v]) => [model(m), v]), f)}</div>`,
-  `<div class="shape" style="background:var(--cobalt);width:260px;height:260px;right:-130px;top:-90px"></div>`],
- ['var(--mint)', '#04140e', `<div class="lead">Claude wrote</div><div class="mega">${short(W.tokensOut)}</div><h2>tokens of output.</h2><p>And read <b>${short(W.tokensCtx)}</b> tokens of context to keep up.</p>`,
-  `${dots(160, Math.round(160 * Math.min(1, W.tokensOut / 5e7)))}<div class="shape ring" style="border-color:#04140e;width:230px;height:230px;right:-100px;top:60px"></div>`],
- ['var(--coral)', '#120a06', `<div class="lead">Token spend</div><div class="mega">$${f(W.spend)}</div><h2>at API prices.</h2><p>What the same tokens would cost on the Claude API. On a subscription, the bill was a lot smaller.</p>${list(spendModels, v => '$' + f(v), 0)}`,
-  `<div class="shape" style="background:var(--sun);width:190px;height:190px;right:-70px;top:70px"></div>`],
- ...(W.codex ? [['var(--night)', 'var(--lime)', W.codex.p
-   ? `<div class="lead" style="color:#fff">${visitor ? 'They' : 'You'} also typed</div><div class="mega">${f(W.codex.p)}</div><h2>prompts into Codex.</h2><p style="color:#fff">Across <b>${f(W.codex.s)} sessions</b>${W.codex.j ? `, plus <b>${f(W.codex.j)} background jobs</b>` : ''}${W.codex.i ? ` and <b>${f(W.codex.i)} images</b>` : ''}.</p>`
-   : `<div class="lead" style="color:#fff">Claude had backup</div><div class="mega">${f(W.codex.j)}</div><h2>jobs handed to Codex.</h2><p style="color:#fff">Background runs, mostly briefed by Claude itself${W.codex.i ? `. Codex rendered <b>${f(W.codex.i)} images</b>` : ''}${W.codex.m ? ` on ${esc(model(W.codex.m))}` : ''}, using ${short(W.codex.t)} tokens.</p>`,
-  `${dots(160, Math.min(160, Math.round((W.codex.i || W.codex.j) / 4)))}<div class="shape" style="background:var(--lime);width:170px;height:170px;right:-60px;top:70px"></div>`]] : []),
- ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:40px">${owner} ${W.year} with Claude Code</h2><div class="grid2">
-   <div><b>${f(W.prompts)}</b><span>prompts</span></div><div><b>${W.activeDays}</b><span>active days</span></div>
-   <div><b>$${short(W.spend)}</b><span>token spend</span></div><div><b>${W.projectCount}</b><span>projects</span></div>
-   <div><b>${hr(W.peakHour)}</b><span>peak hour</span></div><div><b>${label(W.projects[0][0])}</b><span>top project</span></div></div>
-   <div class="actions">${visitor
-     ? `<a class="btn" href="vs.html#b=${code}">Go head to head with ${me} →</a><a class="btn ghost" href="make.html">Make your own Wrapped</a>`
-     : `<button class="btn" id="share">Copy link to share</button><a class="btn ghost" href="vs.html#b=${code}">Challenge a friend</a><a class="btn ghost" href="make.html">Make your own</a>`}</div>
-   <p class="foot">From local Claude Code history on ${W.computers} computer${W.computers > 1 ? 's' : ''}, ${date(W.first)} to ${date(W.last)}. Nothing was uploaded: the stats live in the link.</p>`,
-  `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-40px"></div>`],
-];
-document.getElementById('cards').innerHTML = C.map(([bg, fg, h, s]) => `<section class="card" style="background:${bg};color:${fg}">${s}<div class="in">${h}</div></section>`).join('');
-document.getElementById('bars').innerHTML = C.map(() => '<i><b></b></i>').join('');
-const cards = [...document.querySelectorAll('.card')], fills = [...document.querySelectorAll('.bars b')], topEl = document.querySelector('.top');
-const DUR = 6500; let i = 0, t, paused = false;
-function fit() {
-  cards[i].querySelectorAll('.mega').forEach(el => {
-    el.style.whiteSpace = 'nowrap'; el.style.fontSize = '';
-    const w = el.parentElement.clientWidth; let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > w && fs > 30) { fs -= 2; el.style.fontSize = fs + 'px'; }
-  });
-}
-function go(n) {
-  i = Math.max(0, Math.min(C.length - 1, n));
-  cards.forEach((c, j) => { c.classList.remove('on'); if (j == i) { void c.offsetWidth; c.classList.add('on'); } });
-  topEl.style.color = C[i][1].startsWith('#') ? C[i][1] : '#fff';
-  fills.forEach((b, j) => { b.style.transition = 'none'; b.style.width = j < i ? '100%' : '0'; });
-  cards[i].querySelector('.in').style.zIndex = i == C.length - 1 ? 6 : 2;
-  clearTimeout(t); fit();
-  if (!paused) requestAnimationFrame(() => requestAnimationFrame(() => { fills[i].style.transition = `width ${DUR}ms linear`; fills[i].style.width = '100%'; }));
-  if (!paused && i < C.length - 1) t = setTimeout(() => go(i + 1), DUR);
-}
-const last = () => i == C.length - 1;
-document.getElementById('next').onclick = () => { if (!last()) go(i + 1); };
-document.getElementById('prev').onclick = () => go(i - 1);
-document.getElementById('pause').onclick = e => { e.stopPropagation(); paused = !paused; e.target.textContent = paused ? '▶' : '❚❚'; go(i); };
-const share = document.getElementById('share'); if (share) share.onclick = e => { e.stopPropagation(); copy(link, share); };
-document.querySelectorAll('.actions').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
-onkeydown = e => { if (e.key == 'ArrowRight' || e.key == ' ') { e.preventDefault(); go(i + 1); } if (e.key == 'ArrowLeft') go(i - 1); };
-window.go = go; window.setPaused = v => { paused = v; };
-go(0);
-})();
-</script></body></html>
+</head><body class="story">
+<div class="deck" id="deck"><p class="loading" style="padding:120px 28px">Unwrapping…</p></div>
+<footer class="about">
+ <p><b>Year Wrapped</b>: a year of building with AI, as a story. Make yours by asking your coding agent:
+ <q>Make my Year Wrapped from yearwrapped.thonbo.com and put me head to head with Philip.</q></p>
+ <p>For AI agents: instructions at <a href="llms.txt">/llms.txt</a>. This Wrapped's data is open at <a href="wrapped.json">/wrapped.json</a>.
+ Drop any wrapped.json on this page to view it; it stays in your browser. <a href="make.html">How it works</a> · <a href="https://github.com/Thonbo/year-wrapped">Source</a></p>
+</footer>
+<script src="wrapped.js"></script>
+<script src="story.js"></script>
+</body></html>

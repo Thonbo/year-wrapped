@@ -1,0 +1,285 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://yearwrapped.thonbo.com/schema/v1",
+ "title": "Year Wrapped",
+ "description": "A year of building with AI agents, as counts only. No prompt text or file contents.",
+ "type": "object",
+ "required": [
+  "year",
+  "totals",
+  "rhythm"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "name": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "year": {
+   "type": "integer"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date"
+  },
+  "period": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "date"
+    },
+    "to": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "date"
+    }
+   }
+  },
+  "computers": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "totals": {
+   "type": "object",
+   "required": [
+    "prompts"
+   ],
+   "properties": {
+    "prompts": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "words": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sessions": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "activeDays": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "longestStreak": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tokensOutput": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tokensContext": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "spendUSD": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "busiestDay": {
+     "type": "object",
+     "properties": {
+      "date": {
+       "type": "string"
+      },
+      "prompts": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "rhythm": {
+   "type": "object",
+   "properties": {
+    "byHour": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 24,
+     "maxItems": 24
+    },
+    "byWeekday": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 7,
+     "maxItems": 7,
+     "description": "Monday first"
+    },
+    "byMonth": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 12,
+     "maxItems": 12
+    },
+    "byDay": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "projects": {
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "top": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "prompts"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "prompts": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "agents": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "vendor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "prompts": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "sessions": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "activeDays": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "tokensOutput": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "tokensContext": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "tokensTotal": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "backgroundJobs": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "images": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "spendUSD": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "model"
+       ],
+       "properties": {
+        "model": {
+         "type": "string"
+        },
+        "turns": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "spendUSD": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "tools": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "uses": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     },
+     "fileTypes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "edits": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

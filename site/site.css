@@ -65,3 +65,53 @@ ol li .v{margin-left:auto;font-weight:500;font-size:15px;opacity:.8}
 .btn{border:0;background:#000;color:#fff;font:900 15px Archivo,sans-serif;padding:14px 20px;border-radius:99px;cursor:pointer;text-align:center;text-decoration:none}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .loading{color:#fff;font-weight:700;opacity:.6}
+/* story page layout: deck centered, an about line underneath for people and agents */
+body.story{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100dvh;overflow:auto;padding:12px 0}
+.about{max-width:440px;padding:0 16px;color:#ffffff99;font:500 12px/1.5 Archivo,sans-serif;text-align:center}
+.about p+p{margin-top:6px}.about a{color:#ffffffcc}.about q{color:#fff}
+.dragging .deck{outline:3px dashed var(--lime);outline-offset:6px}
+@media (max-width:480px){body.story{padding:0}.about{padding-bottom:20px}}
+
+/* head to head */
+body.vs{display:block;overflow:auto;color:#fff}
+body.vs .page{max-width:560px;margin:0 auto;min-height:100dvh;background:var(--night)}
+body.vs .hero{background:var(--coral);color:#120a06;padding:40px 26px 30px;position:relative;overflow:hidden}
+body.vs .hero .c1{position:absolute;width:240px;height:240px;border-radius:50%;background:var(--sun);right:-80px;top:-110px}
+body.vs .hero .k{font-weight:700;font-size:13px;position:relative}
+body.vs .hero h1{font-weight:900;font-size:clamp(44px,13vw,66px);line-height:.9;letter-spacing:-.04em;margin-top:14px;position:relative}
+body.vs .hero p{position:relative;font-weight:500;font-size:16px;margin-top:14px;max-width:36ch}
+body.vs .names{display:grid;grid-template-columns:1fr 50px 1fr;padding:24px 22px 10px;align-items:end}
+body.vs .names div{font-weight:900;font-size:22px;letter-spacing:-.02em;line-height:1.05;overflow-wrap:anywhere}
+body.vs .names div:last-child{text-align:right}
+body.vs .names .vs{text-align:center;font-size:12px;opacity:.5}
+body.vs .a{color:var(--mint)}
+body.vs .b{color:var(--pink)}
+body.vs .row{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;padding:12px 22px;border-top:1px solid #ffffff1c}
+body.vs .row .v{font-weight:900;font-size:clamp(17px,5.4vw,24px);letter-spacing:-.03em;overflow-wrap:anywhere}
+body.vs .row .v:last-child{text-align:right}
+body.vs .row .l{text-align:center;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+body.vs .row .lose{opacity:.35}
+body.vs .row .win.a::after{content:" ●";font-size:11px;vertical-align:middle}
+body.vs .row .win.b::before{content:"● ";font-size:11px;vertical-align:middle}
+body.vs .score{background:var(--lime);color:#0d1204;padding:28px 24px 30px}
+body.vs .score .big{font-weight:900;font-size:64px;letter-spacing:-.04em;line-height:.9}
+body.vs .score p{font-weight:500;font-size:16px;line-height:1.4;margin-top:12px}
+body.vs .score .actions .btn:not(.ghost){background:#0d1204}
+body.vs .foot{font-size:12px;opacity:.7;margin-top:16px}
+body.vs .panel{padding:26px 24px 34px}
+body.vs .panel h2{font-size:28px}
+body.vs .panel ol{counter-reset:s;list-style:none;margin-top:18px}
+body.vs .panel ol>li{border:0;display:block;font-weight:500;font-size:16px;padding:0 0 18px}
+body.vs .panel ol>li b{font-weight:900}
+body.vs pre{background:#000;color:var(--lime);font:500 12.5px/1.5 ui-monospace,Menlo,monospace;padding:14px;border-radius:12px;white-space:pre-wrap;word-break:break-all;margin-top:10px;position:relative}
+body.vs .copy{position:absolute;right:8px;top:8px;background:#ffffff22;color:#fff;border:0;border-radius:99px;font:700 11px Archivo;padding:6px 10px;cursor:pointer}
+body.vs .tabs{display:flex;gap:6px;margin-top:10px}
+body.vs .tabs button{border:0;background:#ffffff18;color:#fff;font:700 13px Archivo;padding:7px 12px;border-radius:99px;cursor:pointer}
+body.vs .tabs button.on{background:#fff;color:#000}
+body.vs input{width:100%;margin-top:10px;padding:14px;border-radius:12px;border:0;font:500 14px Archivo;background:#fff;color:#000}
+body.vs .err{color:var(--coral);font-weight:700;font-size:14px;margin-top:8px;min-height:1em}
+body.vs .drop{margin-top:14px;border:2px dashed #ffffff55;border-radius:14px;padding:22px;text-align:center;font-weight:700;cursor:pointer}
+body.vs.dragging .drop{border-color:var(--lime);color:var(--lime)}
+body.vs .page{padding-bottom:30px}
+body.story .deck{flex-shrink:0;height:min(860px,calc(100dvh - 130px));min-height:600px}
+@media (max-width:480px){body.story .deck{height:100dvh;min-height:0}}
