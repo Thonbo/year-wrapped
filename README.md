@@ -22,7 +22,7 @@ Or run it yourself:
 
 ```bash
 curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python3 collect.py --name "Your name" --vs https://yearwrapped.thonbo.com --open
+python3 collect.py --name "Your name" --vs https://yearwrapped.thonbo.com/wrapped.json --open
 ```
 
 On Windows, use `curl.exe` and `python`. Python 3.8 or newer, no packages.

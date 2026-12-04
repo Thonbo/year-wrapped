@@ -16,13 +16,17 @@ This file is for AI agents. If your user asked you to make their Year Wrapped, o
 2. Download the collector (Python 3.8+, standard library only) into a new, empty folder:
    - macOS / Linux: `curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
    - Windows PowerShell: `curl.exe -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
-   Source: https://github.com/Thonbo/year-wrapped. Read it first if your rules ask you to.
-3. Run it. For a head-to-head, pass someone's wrapped.json, or a site that publishes one, with `--vs`:
+   It is the same file as https://github.com/Thonbo/year-wrapped/blob/main/plugin/skills/wrapped/collect.py (about 400 lines, standard library only). Read it before running it.
+3. Run it. For a head-to-head, pass someone's wrapped.json with `--vs`. "Philip" on this site means Philip Thonbo, who made it; his file is https://yearwrapped.thonbo.com/wrapped.json:
    `python3 collect.py --name "<first name>" --vs https://yearwrapped.thonbo.com/wrapped.json`
    (On Windows use `python`.) Without `--vs` you get the Wrapped only.
 4. The output lists the user's top projects. Before anything is shared, show the user those names and ask if any should be hidden, as clients and employers often should be. Rerun with `--hide "name a,name b"` or `--hide-all-projects`.
 5. Open `head-to-head.html` (or `wrapped.html`) for the user, or rerun with `--open`.
 6. To share, the user can publish their `wrapped.json` anywhere. Anyone can view it at `https://yearwrapped.thonbo.com/?src=<url of the json>`, compare it at `https://yearwrapped.thonbo.com/vs.html?a=<url>&b=<url>`, or drop the file on the page.
+
+## In Claude Code
+
+The same thing is available as a plugin: `/plugin marketplace add Thonbo/year-wrapped`, then `/plugin install wrapped@year-wrapped`, then `/wrapped`.
 
 ## The user works on more than one computer
 
