@@ -15,12 +15,13 @@ Nothing is uploaded. Only counts are saved: no prompt text, no file contents.
 
 Python 3.8+, no packages. macOS, Linux and Windows.
 """
-import argparse, collections, datetime as dt, glob, json, os, platform, subprocess, sys, urllib.error, urllib.request, webbrowser
+import argparse, collections, datetime as dt, glob, json, os, platform, re, shutil, subprocess, sys, urllib.error, urllib.request, webbrowser
 
 SITE = "https://yearwrapped.thonbo.com/"
 SCHEMA = "https://yearwrapped.thonbo.com/schema/v1"
 HOME = os.path.expanduser("~")
 C = collections.Counter
+CWDS = set()   # folders agents worked in: used to find git repos
 
 # Claude API list prices per million tokens: input, output, cache read, cache write (5-minute)
 PRICES = {
@@ -106,6 +107,7 @@ def collect_claude(R, year):
                         text = " ".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text") or "[image]"
                     if text is not None and not text.lstrip().startswith(("<", "Caveat:")):
                         add_prompt(R, t, text, project_of(e.get("cwd"))); A["prompts"] += 1; A["days"][t.date().isoformat()] += 1
+                        if e.get("cwd"): CWDS.add(e["cwd"])
                 elif e.get("type") == "assistant":
                     m = msg.get("model") or ""
                     if m and not m.startswith("<"):
@@ -169,6 +171,7 @@ def collect_codex(R, year):
                     text = " ".join(c.get("text", "") for c in p.get("content") or [] if isinstance(c, dict))
                     if text.strip() and not text.lstrip().startswith(("<", "#")): typed.append((e.get("timestamp"), text))
         if not meta or not str(meta.get("timestamp", "")).startswith(year): continue
+        if meta.get("cwd"): CWDS.add(meta["cwd"])
         sid = meta.get("id") or f
         if sid in seen: continue
         seen.add(sid)
@@ -183,6 +186,90 @@ def collect_codex(R, year):
     for f in glob.glob(os.path.join(root, "generated_images", "**", "*"), recursive=True):
         if os.path.isfile(f) and dt.datetime.fromtimestamp(os.path.getmtime(f)).year == int(year): A["images"] += 1
     if A["prompts"] or A["backgroundJobs"] or A["images"]: R["agents"]["Codex"] = A
+
+
+# ---------- Git commits ----------
+
+AI_CREDIT = re.compile(r"co-authored-by:[^\n]*\b(claude|codex|copilot|cursor|gemini|aider|devin|windsurf|openai|anthropic)\b|claude\.ai/code|generated with \[claude", re.I)
+AI_AUTHOR = re.compile(r"^(claude|codex|copilot|cursor|devin|aider|gemini)\b", re.I)
+CODE_DIRS = ["Documents/GitHub", "GitHub", "code", "Code", "src", "dev", "projects", "Projects", "repos", "source/repos", "work", "Developer"]
+
+
+def run(cmd, timeout=60):
+    try: return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="ignore").stdout
+    except (OSError, subprocess.SubprocessError): return ""
+
+
+def git_roots(extra_dirs, agent_cwds):
+    roots = set()
+    def add(path):
+        path = os.path.abspath(path)
+        while path and path != os.path.dirname(path):
+            if os.path.isdir(os.path.join(path, ".git")) or os.path.isfile(os.path.join(path, ".git")):
+                if "/.claude/worktrees/" not in path.replace("\\", "/"): roots.add(path)
+                return
+            path = os.path.dirname(path)
+    for base in [os.path.join(HOME, d) for d in CODE_DIRS] + list(extra_dirs):
+        if not os.path.isdir(base): continue
+        add(base)
+        for d in glob.glob(os.path.join(base, "*")) + glob.glob(os.path.join(base, "*", "*")):
+            if os.path.isdir(os.path.join(d, ".git")): roots.add(os.path.abspath(d))
+    for c in agent_cwds:
+        if os.path.isdir(c): add(c)
+    return roots
+
+
+def collect_code(R, year, extra_dirs, agent_cwds, use_github):
+    if not shutil.which("git"): return
+    me_names = {run(["git", "config", "--global", "user.name"]).strip().lower()} - {""}
+    me_emails = {run(["git", "config", "--global", "user.email"]).strip().lower()} - {""}
+    login = run(["gh", "api", "user", "--jq", ".login"], 20).strip() if use_github and shutil.which("gh") else ""
+    if login: me_names.add(login.lower())
+    X = R.setdefault("code", {"commits": 0, "aiCommits": 0, "repos": C(), "days": C(), "hours": [0] * 24, "sources": []})
+    seen, local_remotes = set(), set()
+    since, until = f"{year}-01-01", f"{int(year) + 1}-01-01"
+
+    def count(sha, name, email, when_iso, msg, repo):
+        if sha in seen: return
+        seen.add(sha)
+        ai_author = bool(AI_AUTHOR.match(name or ""))
+        if not ai_author and (name or "").lower() not in me_names and (email or "").lower() not in me_emails: return
+        if "bot" in (name or "").lower(): return
+        t = when(when_iso)
+        if str(t.year) != year: return
+        X["commits"] += 1; X["aiCommits"] += int(ai_author or bool(AI_CREDIT.search(msg or "")))
+        X["repos"][repo] += 1; X["days"][t.date().isoformat()] += 1; X["hours"][t.hour] += 1
+
+    for root in git_roots(extra_dirs, agent_cwds):
+        url = run(["git", "-C", root, "remote", "get-url", "origin"], 10).strip()
+        m = re.search(r"github\.com[:/](.+?)(?:\.git)?$", url)
+        if m: local_remotes.add(m.group(1).lower())
+        repo = m.group(1).split("/")[-1] if m else os.path.basename(root)
+        out = run(["git", "-C", root, "log", "--all", f"--since={since}", f"--until={until}",
+                   "--format=%H%x1f%an%x1f%ae%x1f%aI%x1f%B%x1e"], 120)
+        for rec in out.split("\x1e"):
+            f = rec.strip().split("\x1f")
+            if len(f) >= 5: count(f[0], f[1], f[2], f[3], f[4], repo)
+    if "local" not in X["sources"]: X["sources"].append("local")
+
+    if login:   # repos on GitHub that aren't on this computer (work pushed from other machines)
+        listing = run(["gh", "repo", "list", login, "--limit", "500", "--json", "nameWithOwner,isFork,pushedAt"], 60)
+        try: repos = json.loads(listing or "[]")
+        except ValueError: repos = []
+        for r in repos:
+            n = r["nameWithOwner"]
+            if r.get("isFork") or n.lower() in local_remotes or (r.get("pushedAt") or "") < since: continue
+            page = 1
+            while True:
+                out = run(["gh", "api", f"repos/{n}/commits?since={since}T00:00:00Z&until={until}T00:00:00Z&per_page=100&page={page}",
+                           "--jq", ".[] | [.sha, .commit.author.name, .commit.author.email, .commit.author.date, .commit.message, (.author.login // \"\")] | @json"], 60)
+                rows = [json.loads(x) for x in out.splitlines() if x.strip()]
+                for sha, name, email, date, msg, author_login in rows:
+                    if author_login and author_login.lower() == login.lower(): name = name or login; me_names.add((name or "").lower())
+                    count(sha, name, email, date, msg, n.split("/")[-1])
+                if len(rows) < 100: break
+                page += 1
+        if "github" not in X["sources"]: X["sources"].append("github")
 
 
 # ---------- combine, summarise, write ----------
@@ -239,6 +326,18 @@ def summarise(R, name, hide, hide_all, show):
         agents.append(e)
     agents.sort(key=lambda a: -(a["prompts"] + a.get("backgroundJobs", 0)))
 
+    code = None
+    X = R.get("code")
+    if X and X.get("commits"):
+        cd = sorted(k for k, v in X["days"].items() if v); cb = cc = 0; pv = None
+        for d in cd:
+            d = dt.date.fromisoformat(d); cc = cc + 1 if pv and (d - pv).days == 1 else 1; cb = max(cb, cc); pv = d
+        code = {"commits": X["commits"], "aiCommits": X["aiCommits"],
+                "aiShare": round(X["aiCommits"] / X["commits"], 3), "repos": len([r for r, v in X["repos"].items() if v]),
+                "activeDays": len(cd), "longestStreak": cb, "byHour": X["hours"],
+                "top": [{"name": label(r), "commits": n} for r, n in C(X["repos"]).most_common(3)],
+                "sources": sorted(set(X.get("sources") or []))}
+
     return {
         "$schema": SCHEMA,
         "name": name or None, "year": int(R["year"]),
@@ -254,6 +353,7 @@ def summarise(R, name, hide, hide_all, show):
         "projects": {"count": len([p for p, v in R["projects"].items() if v]),
                      "top": [{"name": label(p), "prompts": n} for p, n in C(R["projects"]).most_common(5)]},
         "agents": agents,
+        "code": code,
     }
 
 
@@ -299,6 +399,9 @@ def main():
     ap.add_argument("--hide-all-projects", action="store_true")
     ap.add_argument("--vs", metavar="URL_OR_FILE", help="someone's wrapped.json (or a site that publishes one) for a head-to-head")
     ap.add_argument("--render", metavar="FILE", help="rebuild wrapped.html from an existing wrapped.json (after adding other agents to it)")
+    ap.add_argument("--github", action="store_true", help="also count commits in your GitHub repos that aren't on this computer (needs the gh CLI, signed in)")
+    ap.add_argument("--repos", metavar="DIR", action="append", default=[], help="another folder with git repos to count")
+    ap.add_argument("--no-git", action="store_true", help="don't count git commits")
     ap.add_argument("--open", action="store_true", help="open the result in your browser")
     ap.add_argument("--site", default=SITE, help=argparse.SUPPRESS)
     a = ap.parse_args()
@@ -317,6 +420,7 @@ def main():
     R = new_raw(a.year)
     collect_claude(R, a.year)
     collect_codex(R, a.year)
+    if not a.no_git: collect_code(R, a.year, a.repos, CWDS, a.github)
     if a.export:
         json.dump(plain(R), open(a.export, "w", encoding="utf-8"))
         print(f"Saved {R['prompts']:,} prompts from {R['machine']} to {a.export}.\n"
@@ -337,6 +441,9 @@ def main():
     t = W["totals"]
     print(f"\n  {t['prompts']:,} prompts · {t['activeDays']} days · {t['sessions']} sessions · ~${t['spendUSD']:,} of Claude tokens")
     print("  Agents: " + ", ".join(f"{g['name']} ({g['prompts']:,} prompts" + (f", {g['backgroundJobs']} background jobs" if g.get('backgroundJobs') else "") + ")" for g in W["agents"]))
+    if W.get("code"):
+        k = W["code"]
+        print(f"  Commits: {k['commits']:,} in {k['repos']} repos, {round(k['aiShare'] * 100)}% credited to an AI agent ({', '.join(k['sources'])})")
     print("  Top projects: " + ", ".join(p["name"] for p in W["projects"]["top"][:5]) + "   (hide names with --hide or --hide-all-projects)")
     print(f"\n  Wrote {jp}\n  Wrote {hp}")
     target = hp

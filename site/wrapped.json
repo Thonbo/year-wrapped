@@ -9,8 +9,8 @@
  },
  "computers": 1,
  "totals": {
-  "prompts": 2459,
-  "words": 104453,
+  "prompts": 2470,
+  "words": 104532,
   "sessions": 130,
   "activeDays": 104,
   "longestStreak": 8,
@@ -18,9 +18,9 @@
    "date": "2026-05-16",
    "prompts": 150
   },
-  "tokensOutput": 34216251,
-  "tokensContext": 12040063803,
-  "spendUSD": 5703
+  "tokensOutput": 34455968,
+  "tokensContext": 12168983913,
+  "spendUSD": 5727
  },
  "rhythm": {
   "byHour": [
@@ -39,7 +39,7 @@
    175,
    262,
    254,
-   236,
+   247,
    77,
    43,
    51,
@@ -54,7 +54,7 @@
    392,
    293,
    404,
-   400,
+   411,
    359,
    224
   ],
@@ -70,7 +70,7 @@
    224,
    287,
    339,
-   277
+   288
   ],
   "byDay": {
    "2026-03-02": 17,
@@ -176,7 +176,7 @@
    "2026-12-01": 117,
    "2026-12-02": 18,
    "2026-12-03": 98,
-   "2026-12-04": 44
+   "2026-12-04": 55
   }
  },
  "projects": {
@@ -191,15 +191,15 @@
     "prompts": 275
    },
    {
-    "name": "Private project A",
+    "name": "Private project B",
     "prompts": 268
    },
    {
-    "name": "Private project B",
-    "prompts": 73
+    "name": "Private project C",
+    "prompts": 79
    },
    {
-    "name": "Private project C",
+    "name": "Private project D",
     "prompts": 69
    }
   ]
@@ -208,17 +208,17 @@
   {
    "name": "Claude Code",
    "vendor": "Anthropic",
-   "prompts": 2459,
+   "prompts": 2470,
    "sessions": 130,
    "activeDays": 104,
-   "tokensOutput": 34216251,
-   "tokensContext": 12040063803,
-   "spendUSD": 5703,
+   "tokensOutput": 34455968,
+   "tokensContext": 12168983913,
+   "spendUSD": 5727,
    "models": [
     {
      "model": "claude-opus-5-5",
-     "turns": 14650,
-     "spendUSD": 1982
+     "turns": 14789,
+     "spendUSD": 1997
     },
     {
      "model": "claude-opus-5",
@@ -227,8 +227,8 @@
     },
     {
      "model": "claude-sonnet-5-5",
-     "turns": 4965,
-     "spendUSD": 286
+     "turns": 5060,
+     "spendUSD": 294
     },
     {
      "model": "claude-sonnet-5",
@@ -249,15 +249,15 @@
    "tools": [
     {
      "name": "Bash",
-     "uses": 7460
+     "uses": 7524
     },
     {
      "name": "Browser",
-     "uses": 2694
+     "uses": 2708
     },
     {
      "name": "Read",
-     "uses": 1675
+     "uses": 1689
     },
     {
      "name": "Edit",
@@ -274,16 +274,16 @@
      "edits": 389
     },
     {
-     "name": "Markdown",
-     "edits": 281
+     "name": "JavaScript",
+     "edits": 283
     },
     {
-     "name": "JavaScript",
-     "edits": 280
+     "name": "Markdown",
+     "edits": 282
     },
     {
      "name": "HTML",
-     "edits": 205
+     "edits": 206
     },
     {
      "name": "CSS",
@@ -297,20 +297,20 @@
    "prompts": 0,
    "sessions": 0,
    "activeDays": 5,
-   "backgroundJobs": 157,
-   "images": 524,
-   "tokensTotal": 33776113,
+   "backgroundJobs": 158,
+   "images": 525,
+   "tokensTotal": 34013611,
    "spendUSD": null,
    "models": [
     {
      "model": "gpt-5.6-sol",
-     "turns": 157
+     "turns": 158
     }
    ],
    "tools": [
     {
      "name": "exec",
-     "uses": 972
+     "uses": 978
     },
     {
      "name": "wait",
@@ -322,5 +322,57 @@
     }
    ]
   }
- ]
+ ],
+ "code": {
+  "commits": 2605,
+  "aiCommits": 1260,
+  "aiShare": 0.484,
+  "repos": 61,
+  "activeDays": 204,
+  "longestStreak": 21,
+  "byHour": [
+   176,
+   23,
+   0,
+   1,
+   1,
+   9,
+   52,
+   88,
+   138,
+   181,
+   181,
+   183,
+   104,
+   113,
+   134,
+   152,
+   100,
+   62,
+   86,
+   83,
+   145,
+   212,
+   154,
+   227
+  ],
+  "top": [
+   {
+    "name": "second-brain",
+    "commits": 658
+   },
+   {
+    "name": "Private project A",
+    "commits": 356
+   },
+   {
+    "name": "portfolio-cv",
+    "commits": 282
+   }
+  ],
+  "sources": [
+   "github",
+   "local"
+  ]
+ }
 }

@@ -6,8 +6,8 @@ This file is for AI agents. If your user asked you to make their Year Wrapped, o
 
 ## What gets read and what gets saved
 
-- Reads: Claude Code history in `~/.claude` (session transcripts and the prompt log) and Codex history in `~/.codex`.
-- Saves only counts: prompts, words, days, hours, projects (folder names), tools, models, tokens. No prompt text, no file contents.
+- Reads: Claude Code history in `~/.claude` (session transcripts and the prompt log), Codex history in `~/.codex`, and `git log` of repos in the usual code folders and in folders the agents worked in. With `--github`, also the user's own GitHub repos that aren't cloned on this computer (needs the `gh` CLI, signed in).
+- Saves only counts: prompts, words, days, hours, projects (folder names), tools, models, tokens, commits and repo names. No prompt text, commit messages or file contents.
 - Uploads nothing. Output is three local files: `wrapped.json`, `wrapped.html`, and with `--vs`, `head-to-head.html`.
 
 ## Steps
@@ -17,10 +17,10 @@ This file is for AI agents. If your user asked you to make their Year Wrapped, o
    - macOS / Linux: `curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
    - Windows PowerShell: `curl.exe -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
    It is the same file as https://github.com/Thonbo/year-wrapped/blob/main/plugin/skills/wrapped/collect.py (about 400 lines, standard library only). Read it before running it.
-3. Run it. For a head-to-head, pass someone's wrapped.json with `--vs`. "Philip" on this site means Philip Thonbo, who made it; his file is https://yearwrapped.thonbo.com/wrapped.json:
+3. If `gh auth status` shows the user is signed in to GitHub, ask whether to include `--github`: it counts commits pushed from their other computers. Run it. For a head-to-head, pass someone's wrapped.json with `--vs`. "Philip" on this site means Philip Thonbo, who made it; his file is https://yearwrapped.thonbo.com/wrapped.json:
    `python3 collect.py --name "<first name>" --vs https://yearwrapped.thonbo.com/wrapped.json`
    (On Windows use `python`.) Without `--vs` you get the Wrapped only.
-4. The output lists the user's top projects. Before anything is shared, show the user those names and ask if any should be hidden, as clients and employers often should be. Rerun with `--hide "name a,name b"` or `--hide-all-projects`.
+4. The output lists the user's top projects and repos. Before anything is shared, show the user those names and ask if any should be hidden, as clients and employers often should be. Rerun with `--hide "name a,name b"` or `--hide-all-projects`.
 5. Open `head-to-head.html` (or `wrapped.html`) for the user, or rerun with `--open`.
 6. To share, the user can publish their `wrapped.json` anywhere. Anyone can view it at `https://yearwrapped.thonbo.com/?src=<url of the json>`, compare it at `https://yearwrapped.thonbo.com/vs.html?a=<url>&b=<url>`, or drop the file on the page.
 
@@ -55,6 +55,8 @@ Schema: https://yearwrapped.thonbo.com/schema/v1. Example: https://yearwrapped.t
   "rhythm": {"byHour": [24 numbers, local time], "byWeekday": [7 numbers, Monday first],
              "byMonth": [12 numbers], "byDay": {"YYYY-MM-DD": prompts}},
   "projects": {"count": 0, "top": [{"name": "...", "prompts": 0}]},
+  "code": {"commits": 0, "aiCommits": 0, "aiShare": 0.0, "repos": 0, "activeDays": 0, "longestStreak": 0,
+           "byHour": [24 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local", "github"]},
   "agents": [{"name": "Claude Code", "vendor": "Anthropic", "prompts": 0, "sessions": 0, "activeDays": 0,
               "tokensOutput": 0, "tokensContext": 0, "spendUSD": 0,
               "backgroundJobs": 0, "images": 0,
@@ -63,7 +65,7 @@ Schema: https://yearwrapped.thonbo.com/schema/v1. Example: https://yearwrapped.t
 }
 ```
 
-Prompts are messages a person typed. `backgroundJobs` are runs another agent or a script started (for example Claude handing an image job to Codex); they are not prompts. `spendUSD` is the cost of the same tokens at public API list prices, or null when unknown.
+`code` counts the user's own commits plus commits authored by AI agents; `aiCommits` are those authored by an agent or crediting one as co-author. Prompts are messages a person typed. `backgroundJobs` are runs another agent or a script started (for example Claude handing an image job to Codex); they are not prompts. `spendUSD` is the cost of the same tokens at public API list prices, or null when unknown.
 
 ## Pages
 

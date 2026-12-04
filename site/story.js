@@ -67,19 +67,21 @@ const C = [
   `<div class="shape" style="background:var(--cobalt);width:260px;height:260px;right:-130px;top:-90px"></div>`]] : []),
  ...(W.jobs ? [['var(--night)', 'var(--lime)', `<div class="lead" style="color:#fff">Agents briefing agents</div><div class="mega">${f(W.jobs)}</div><h2>jobs handed to ${esc(W.jobsAgent)}.</h2><p style="color:#fff">Background runs started by another agent or a script, not typed by hand${W.images ? `. Along the way, <b>${f(W.images)} images</b> were generated` : ''}.</p>`,
   `${dots(160, Math.min(160, Math.round((W.images || W.jobs) / 4)))}<div class="shape" style="background:var(--lime);width:170px;height:170px;right:-60px;top:70px"></div>`]] : []),
+ ...(W.code ? [['var(--cobalt)', '#fff', `<div class="lead">Shipped</div><div class="mega">${f(W.code.commits)}</div><h2>commits in ${f(W.code.repos)} repos.</h2><p><b>${Math.round(W.code.aiShare * 100)}%</b> credit an AI agent as co-author. Longest commit streak: <b>${W.code.longestStreak} days</b>.</p>${list((W.code.top || []).map(r => [r.name, r.commits]), f, 0)}`,
+  `<div class="shape" style="background:var(--mint);width:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;height:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;right:-50px;top:60px"></div>`]] : []),
  ...(W.tokensOut ? [['var(--mint)', '#04140e', `<div class="lead">The models wrote</div><div class="mega">${short(W.tokensOut)}</div><h2>tokens of output.</h2><p>And read <b>${short(W.tokensCtx)}</b> tokens of context to keep up.</p>`,
   `${dots(160, Math.round(160 * Math.min(1, W.tokensOut / 5e7)))}<div class="shape ring" style="border-color:#04140e;width:230px;height:230px;right:-100px;top:60px"></div>`]] : []),
  ...(W.spend ? [['var(--coral)', '#120a06', `<div class="lead">Token spend</div><div class="mega">$${f(W.spend)}</div><h2>at API prices.</h2><p>What the same tokens would cost at list price. On a subscription, the bill was a lot smaller.</p>${list(spendModels, v => '$' + f(v), 0)}`,
   `<div class="shape" style="background:var(--sun);width:190px;height:190px;right:-70px;top:70px"></div>`]] : []),
  ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:40px">${owner} ${W.year} of building with AI</h2><div class="grid2">
    <div><b>${f(W.prompts)}</b><span>prompts</span></div><div><b>${W.activeDays}</b><span>active days</span></div>
-   <div><b>${W.agents.length}</b><span>agent${W.agents.length == 1 ? '' : 's'}</span></div><div><b>${W.projectCount}</b><span>projects</span></div>
+   ${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.agents.length}</b><span>agent${W.agents.length == 1 ? '' : 's'}</span></div>`}<div><b>${W.projectCount}</b><span>projects</span></div>
    <div><b>${hr(W.peakHour)}</b><span>peak hour</span></div><div><b>${W.projects[0] ? label(W.projects[0][0]) : '–'}</b><span>top project</span></div></div>
    <div class="actions">
      <a class="btn" href="${SITE}vs.html">${isHome ? `Go head to head with ${me || 'them'}` : 'Go head to head'}</a>
      <a class="btn ghost" href="${SITE}make.html">Make your own</a>
      <button class="btn ghost" id="openFile">Open a wrapped.json</button></div>
-   <p class="foot">From local AI agent history on ${W.computers} computer${W.computers > 1 ? 's' : ''}, ${date(W.first)} to ${date(W.last)}. Counts only: no prompts or files.${isHome ? ' Data: <a href="wrapped.json" style="color:inherit">wrapped.json</a>' : ''}</p>`,
+   <p class="foot">From local AI agent history on ${W.computers} computer${W.computers > 1 ? 's' : ''}, ${date(W.first)} to ${date(W.last)}${W.code ? (W.code.sources.includes('github') ? ', plus git commits here and on GitHub' : ', plus local git commits') : ''}. Counts only: no prompts or files.${isHome ? ' Data: <a href="wrapped.json" style="color:inherit">wrapped.json</a>' : ''}</p>`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-40px"></div>`],
 ];
 

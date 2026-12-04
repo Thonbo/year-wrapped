@@ -50,6 +50,11 @@ function scoreboard(A, B) {
     ['Agents used', W => W.agents.length, f, 1],
     ...((A.jobs || B.jobs) ? [['Jobs handed to agents', W => W.jobs, f, 1]] : []),
     ...((A.images || B.images) ? [['Images generated', W => W.images, f, 1]] : []),
+    ...((A.code || B.code) ? [
+      ['Commits', W => W.code ? W.code.commits : 0, f, 1],
+      ['Commits with AI credit', W => W.code ? Math.round(W.code.aiShare * 100) : 0, v => v + '%', 1],
+      ['Commit streak', W => W.code ? W.code.longestStreak : 0, v => v + (v == 1 ? ' day' : ' days'), 1],
+      ['Repos', W => W.code ? W.code.repos : 0, f, 1]] : []),
     ['Tokens written', W => W.tokensOut, short, 1],
     ['Token spend', W => W.spend, v => '$' + short(v), 1],
     ['Peak hour', W => W.peakHour, hr, 0],
