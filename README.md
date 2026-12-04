@@ -56,6 +56,7 @@ From `~/.claude/projects` (session transcripts), `~/.claude/history.jsonl` (the 
 - hours, weekdays and months
 - projects (folder names), Claude's tools, models and the file types it edited
 - tokens, and spend estimated at Claude API list prices
+- Codex, if you use it (`~/.codex`): prompts you typed into Codex, background jobs other tools handed it (like Claude rendering images through `codex exec`), and images it generated
 
 Prompts and file contents never leave your computer. Only the counts go into the link.
 

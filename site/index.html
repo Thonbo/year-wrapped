@@ -73,6 +73,10 @@ const C = [
   `${dots(160, Math.round(160 * Math.min(1, W.tokensOut / 5e7)))}<div class="shape ring" style="border-color:#04140e;width:230px;height:230px;right:-100px;top:60px"></div>`],
  ['var(--coral)', '#120a06', `<div class="lead">Token spend</div><div class="mega">$${f(W.spend)}</div><h2>at API prices.</h2><p>What the same tokens would cost on the Claude API. On a subscription, the bill was a lot smaller.</p>${list(spendModels, v => '$' + f(v), 0)}`,
   `<div class="shape" style="background:var(--sun);width:190px;height:190px;right:-70px;top:70px"></div>`],
+ ...(W.codex ? [['var(--night)', 'var(--lime)', W.codex.p
+   ? `<div class="lead" style="color:#fff">${visitor ? 'They' : 'You'} also typed</div><div class="mega">${f(W.codex.p)}</div><h2>prompts into Codex.</h2><p style="color:#fff">Across <b>${f(W.codex.s)} sessions</b>${W.codex.j ? `, plus <b>${f(W.codex.j)} background jobs</b>` : ''}${W.codex.i ? ` and <b>${f(W.codex.i)} images</b>` : ''}.</p>`
+   : `<div class="lead" style="color:#fff">Claude had backup</div><div class="mega">${f(W.codex.j)}</div><h2>jobs handed to Codex.</h2><p style="color:#fff">Background runs, mostly briefed by Claude itself${W.codex.i ? `. Codex rendered <b>${f(W.codex.i)} images</b>` : ''}${W.codex.m ? ` on ${esc(model(W.codex.m))}` : ''}, using ${short(W.codex.t)} tokens.</p>`,
+  `${dots(160, Math.min(160, Math.round((W.codex.i || W.codex.j) / 4)))}<div class="shape" style="background:var(--lime);width:170px;height:170px;right:-60px;top:70px"></div>`]] : []),
  ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:40px">${owner} ${W.year} with Claude Code</h2><div class="grid2">
    <div><b>${f(W.prompts)}</b><span>prompts</span></div><div><b>${W.activeDays}</b><span>active days</span></div>
    <div><b>$${short(W.spend)}</b><span>token spend</span></div><div><b>${W.projectCount}</b><span>projects</span></div>

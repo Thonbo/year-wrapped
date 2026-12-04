@@ -128,12 +128,55 @@ def collect(year):
     return A
 
 
+def collect_codex(year):
+    """Codex CLI history in ~/.codex: sessions you typed into, and jobs another tool (often Claude) handed it."""
+    root = os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex")
+    X = {"sessions": 0, "jobs": 0, "prompts": 0, "tokens": 0, "images": 0, "days": collections.Counter(), "models": collections.Counter()}
+    if not os.path.isdir(root): return X
+    files = glob.glob(os.path.join(root, "sessions", "**", "*.jsonl"), recursive=True)
+    files += glob.glob(os.path.join(root, "archived_sessions", "**", "*.jsonl"), recursive=True)
+    seen = set()
+    for f in files:
+        meta, last_total, prompts, day = None, 0, 0, None
+        try: fh = open(f, encoding="utf-8", errors="ignore")
+        except OSError: continue
+        with fh:
+            for line in fh:
+                try: e = json.loads(line)
+                except ValueError: continue
+                p = e.get("payload") or {}
+                if e.get("type") == "session_meta": meta = p
+                elif e.get("type") == "turn_context" and p.get("model"): X["models"][p["model"]] += 1
+                elif p.get("type") == "token_count":
+                    tot = ((p.get("info") or {}).get("total_token_usage") or {}).get("total_tokens")
+                    if tot: last_total = tot
+                elif e.get("type") == "response_item" and p.get("type") == "message" and p.get("role") == "user":
+                    text = " ".join(c.get("text", "") for c in p.get("content") or [] if isinstance(c, dict))
+                    if text.strip() and not text.lstrip().startswith(("<", "#")): prompts += 1
+        if not meta: continue
+        ts = meta.get("timestamp") or ""
+        sid = meta.get("id") or f
+        if not ts.startswith(year) or sid in seen: continue
+        seen.add(sid)
+        day = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().date().isoformat()
+        X["days"][day] += 1; X["tokens"] += last_total
+        if meta.get("originator") == "codex_exec" or meta.get("source") == "exec": X["jobs"] += 1
+        else: X["sessions"] += 1; X["prompts"] += prompts
+    img = os.path.join(root, "generated_images")
+    for f in glob.glob(os.path.join(img, "**", "*"), recursive=True):
+        if os.path.isfile(f) and dt.datetime.fromtimestamp(os.path.getmtime(f)).year == int(year): X["images"] += 1
+    return X
+
+
 def merge(a, b):
     for k in ("sessions", "prompts", "words"): a[k] += b[k]
     for k in ("hours", "weekdays", "months"): a[k] = [x + y for x, y in zip(a[k], b[k])]
     for k in ("days", "projects", "tools", "langs"): a[k] = collections.Counter(a[k]) + collections.Counter(b[k])
     for m, r in b["models"].items():
         a["models"][m] = [x + y for x, y in zip(a["models"].get(m, [0] * 5), r)]
+    ca, cb = a.setdefault("codex", {}), b.get("codex") or {}
+    for k in ("sessions", "jobs", "prompts", "tokens", "images"): ca[k] = ca.get(k, 0) + cb.get(k, 0)
+    for k in ("days", "models"): ca[k] = collections.Counter(ca.get(k) or {}) + collections.Counter(cb.get(k) or {})
     a["machine"] = a["machine"] + " + " + b["machine"]
     return a
 
@@ -170,8 +213,16 @@ def summarise(A, name, hide, hide_all, show):
         "t": [[t, n] for t, n in A["tools"].most_common(5)],
         "l": [[l, n] for l, n in A["langs"].most_common(6) if l != "Other"][:5],
         "mo": models[:5], "to": tok_out, "tc": tok_cache, "$": round(spend),
+        "cx": codex_summary(A.get("codex") or {}),
         "f": days[0] if days else "", "e": days[-1] if days else "", "pcs": A["machine"].count("+") + 1,
     }
+
+
+def codex_summary(X):
+    if not (X.get("sessions") or X.get("jobs") or X.get("images")): return None
+    top = collections.Counter(X.get("models") or {}).most_common(1)
+    return {"s": X.get("sessions", 0), "p": X.get("prompts", 0), "j": X.get("jobs", 0), "t": X.get("tokens", 0),
+            "i": X.get("images", 0), "ad": len(X.get("days") or {}), "m": top[0][0] if top else ""}
 
 
 def encode(obj):
@@ -194,8 +245,11 @@ def main():
     a = ap.parse_args()
 
     A = collect(a.year)
+    A["codex"] = collect_codex(a.year)
     if a.export:
-        A2 = dict(A, days=dict(A["days"]), projects=dict(A["projects"]), tools=dict(A["tools"]), langs=dict(A["langs"]))
+        cx = A["codex"]
+        A2 = dict(A, days=dict(A["days"]), projects=dict(A["projects"]), tools=dict(A["tools"]), langs=dict(A["langs"]),
+                  codex=dict(cx, days=dict(cx["days"]), models=dict(cx["models"])))
         json.dump(A2, open(a.export, "w", encoding="utf-8"))
         print(f"Saved {A['prompts']} prompts from {A['machine']} to {a.export}. Copy it to your other computer and run:\n"
               f"  python3 collect.py --add {os.path.basename(a.export)}")
@@ -211,6 +265,9 @@ def main():
     if a.out:
         open(a.out, "w", encoding="utf-8").write("window.WRAPPED_CODE = " + json.dumps(code) + ";\n")
     print(f"\n  {S['p']:,} prompts · {S['ad']} days · {S['s']} sessions · about ${S['$']:,} of tokens")
+    if S["cx"]:
+        c = S["cx"]
+        print(f"  Codex: {c['p']:,} prompts in {c['s']} sessions, {c['j']} jobs handed to it, {c['i']} images")
     print(f"  Top projects: {', '.join(p for p, _ in S['pr'][:3])}  (hide names with --hide or --hide-all-projects)\n")
     if a.vs:
         other = a.vs.split("#d=")[-1].split("&")[0]

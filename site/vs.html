@@ -107,6 +107,7 @@ const rows = [
   ['Projects', W => W.projectCount, f, 1],
   ['Tokens written', W => W.tokensOut, short, 1],
   ['Token spend', W => W.spend, v => '$' + short(v), 1],
+  ...((A.codex || B.codex) ? [['Codex prompts + jobs', W => W.codex ? W.codex.p + W.codex.j : 0, f, 1], ['Codex images', W => W.codex ? W.codex.i : 0, f, 1]] : []),
   ['Peak hour', W => W.peakHour, hr, 0],
   ['Favourite day', W => W.topDay, d => DAYS[d], 0],
   ['Main model', W => W.models[0][0], model, 0],

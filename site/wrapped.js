@@ -15,7 +15,7 @@ window.WR = (() => {
       name: c.n, year: c.y, prompts: c.p, words: c.w, sessions: c.s, activeDays: c.ad, streak: c.st,
       busiestDay: c.bd, hours: c.h, weekdays: c.wd, months: c.m, days, projects: c.pr, projectCount: c.pc,
       tools: c.t, langs: c.l, models: c.mo, tokensOut: c.to, tokensCtx: c.tc, spend: c['$'],
-      first: c.f, last: c.e, computers: c.pcs || 1,
+      first: c.f, last: c.e, computers: c.pcs || 1, codex: c.cx || null,
       peakHour: c.h.indexOf(Math.max(...c.h)), topDay: c.wd.indexOf(Math.max(...c.wd)), topMonth: c.m.indexOf(Math.max(...c.m)),
     };
   }
@@ -26,7 +26,7 @@ window.WR = (() => {
   const f = n => Math.round(n).toLocaleString('en-US');
   const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : f(n);
   const hr = h => String(h).padStart(2, '0') + ':00';
-  const model = m => m.replace('claude-', '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1').replace(/^./, c => c.toUpperCase());
+  const model = m => /^gpt/i.test(m) ? m.replace(/^gpt-?/i, 'GPT-').replace(/-([a-z])/g, (_, x) => ' ' + x.toUpperCase()) : m.replace('claude-', '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1').replace(/^./, c => c.toUpperCase());
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const date = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
