@@ -103,7 +103,8 @@ function go(n) {
   fills.forEach((b, j) => { b.style.transition = 'none'; b.style.width = j < i ? '100%' : '0'; });
   cards[i].querySelector('.in').style.zIndex = i == C.length - 1 ? 6 : 2;
   clearTimeout(t); fit();
-  if (!paused) requestAnimationFrame(() => requestAnimationFrame(() => { fills[i].style.transition = `width ${DUR}ms linear`; fills[i].style.width = '100%'; }));
+  if (i == C.length - 1) fills[i].style.width = '100%';   // last slide: nothing left to count down to
+  else if (!paused) requestAnimationFrame(() => requestAnimationFrame(() => { fills[i].style.transition = `width ${DUR}ms linear`; fills[i].style.width = '100%'; }));
   if (!paused && i < C.length - 1) t = setTimeout(() => go(i + 1), DUR);
 }
 deck.querySelector('.next').onclick = () => { if (i < C.length - 1) go(i + 1); };
