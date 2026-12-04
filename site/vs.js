@@ -39,7 +39,7 @@ function challenge(W) {
 
 function scoreboard(A, B) {
   const na = A.name ? esc(A.name) : 'You', nb = B.name ? esc(B.name) : 'Them';
-  const agentNames = W => W.agents.map(x => x.name).join(' + ') || '–';
+  const toolNames = W => W.driven.map(x => x.name).join(' + ') || '–';
   const rows = [
     ['Prompts', W => W.prompts, f, 1],
     ['Words typed', W => W.words, short, 1],
@@ -47,8 +47,9 @@ function scoreboard(A, B) {
     ['Longest streak', W => W.streak, v => v + (v == 1 ? ' day' : ' days'), 1],
     ['Sessions', W => W.sessions, f, 1],
     ['Projects', W => W.projectCount, f, 1],
-    ['Agents used', W => W.agents.length, f, 1],
-    ...((A.jobs || B.jobs) ? [['Jobs handed to agents', W => W.jobs, f, 1]] : []),
+    ['Agents in the crew', W => W.crew ? W.crew.agents : 0, f, 1],
+    ['Agent runs', W => W.crew ? W.crew.runs : 0, f, 1],
+    ...((A.jobs || B.jobs) ? [['Jobs handed to helpers', W => W.jobs, f, 1]] : []),
     ...((A.images || B.images) ? [['Images generated', W => W.images, f, 1]] : []),
     ...((A.code || B.code) ? [
       ['Commits', W => W.code ? W.code.commits : 0, f, 1],
@@ -60,7 +61,7 @@ function scoreboard(A, B) {
     ['Peak hour', W => W.peakHour, hr, 0],
     ['Favourite day', W => W.topDay, d => DAYS[d], 0],
     ['Main model', W => W.models[0] ? W.models[0][0] : '–', v => esc(model(v)), 0],
-    ['Agents', W => 0, (v, W) => esc(agentNames(W)), 0],
+    ['Tools', W => 0, (v, W) => esc(toolNames(W)), 0],
     ['Personality', W => 0, (v, W) => persona(W)[1] + ' ' + persona(W)[0].replace('The ', ''), 0],
   ];
   let sa = 0, sb = 0;

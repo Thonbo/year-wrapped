@@ -86,7 +86,8 @@ def claude_files():
 
 
 def collect_claude(R, year):
-    A = {"vendor": "Anthropic", "prompts": 0, "sessions": 0, "days": C(), "models": {}, "tools": C(), "fileTypes": C()}
+    A = {"vendor": "Anthropic", "prompts": 0, "sessions": 0, "days": C(), "models": {}, "tools": C(), "fileTypes": C(),
+         "subagents": C(), "workflows": 0}
     seen = set()
     for f in claude_files():
         try: fh = open(f, encoding="utf-8", errors="ignore")
@@ -100,7 +101,7 @@ def collect_claude(R, year):
                 t = when(ts)
                 if e.get("sessionId"): seen.add(e["sessionId"])
                 msg = e.get("message") or {}
-                if e.get("type") == "user" and not e.get("isMeta"):
+                if e.get("type") == "user" and not e.get("isMeta") and not e.get("isSidechain"):
                     c = msg.get("content"); text = None
                     if isinstance(c, str): text = c
                     elif isinstance(c, list) and not any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c):
@@ -118,6 +119,9 @@ def collect_claude(R, year):
                     for b in msg.get("content") or []:
                         if isinstance(b, dict) and b.get("type") == "tool_use":
                             n = b.get("name", "")
+                            if n in ("Agent", "Task"):
+                                A["subagents"][(b.get("input") or {}).get("subagent_type") or "general-purpose"] += 1
+                            elif n == "Workflow": A["workflows"] += 1
                             if n.startswith("mcp__"):
                                 srv = n.split("__")[1]
                                 n = {"Claude_Browser": "Browser", "claude-in-chrome": "Chrome"}.get(srv, srv)
@@ -272,6 +276,33 @@ def collect_code(R, year, extra_dirs, agent_cwds, use_github):
         if "github" not in X["sources"]: X["sources"].append("github")
 
 
+# ---------- Agents the user has built ----------
+
+BUILTIN_AGENTS = {"general-purpose", "explore", "plan", "claude-code-guide", "web-fetch", "statusline-setup", "fork", "claude"}
+
+
+def collect_crew(R, extra_dirs, agent_cwds):
+    """Agent definitions (Claude Code subagents) in ~/.claude/agents and in projects' .claude/agents."""
+    folders = {os.path.join(HOME, ".claude", "agents")}
+    for root in git_roots(extra_dirs, agent_cwds) if shutil.which("git") else []:
+        folders.add(os.path.join(root, ".claude", "agents"))
+    for c in agent_cwds:
+        folders.add(os.path.join(c, ".claude", "agents"))
+    for base in [os.path.join(HOME, d) for d in CODE_DIRS] + list(extra_dirs):
+        folders.update(glob.glob(os.path.join(base, "*", ".claude", "agents")) + glob.glob(os.path.join(base, "*", "*", ".claude", "agents")))
+    defined = R.setdefault("crewDefined", C())
+    for d in folders:
+        if "/.claude/worktrees/" in d.replace("\\", "/"): continue
+        for f in glob.glob(os.path.join(d, "*.md")):
+            name = os.path.splitext(os.path.basename(f))[0]
+            try:
+                head = open(f, encoding="utf-8", errors="ignore").read(800)
+                m = re.search(r"^name:\s*['\"]?([\w .-]+?)['\"]?\s*$", head, re.M)
+                if m: name = m.group(1)
+            except OSError: pass
+            defined[name] = 1
+
+
 # ---------- combine, summarise, write ----------
 
 def merge(a, b):
@@ -320,11 +351,28 @@ def summarise(R, name, hide, hide_all, show):
         else:
             e.update(backgroundJobs=A.get("backgroundJobs", 0), images=A.get("images", 0), tokensTotal=A.get("tokens", 0),
                      spendUSD=None, models=[{"model": m, "turns": n} for m, n in C(A.get("models") or {}).most_common(4)])
+        # an agent is something the user types into; a helper only runs jobs other agents or scripts hand it
+        e["role"] = "driven" if e["prompts"] else "helper"
         e["tools"] = [{"name": n, "uses": u} for n, u in C(A.get("tools") or {}).most_common(5)]
         if A.get("fileTypes"):
             e["fileTypes"] = [{"name": n, "edits": u} for n, u in C(A["fileTypes"]).most_common(6) if n != "Other"][:5]
         agents.append(e)
     agents.sort(key=lambda a: -(a["prompts"] + a.get("backgroundJobs", 0)))
+
+    # The crew: agents the user built or put to work (Claude Code subagents)
+    agent_letters = iter("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    def agent_label(n):
+        if n.lower() in BUILTIN_AGENTS: return n
+        if hide_all or n.lower() in hide or (show and n.lower() not in show): return "Private agent " + next(agent_letters, "")
+        return n
+    runs = C()
+    for A in R["agents"].values(): runs.update(A.get("subagents") or {})
+    built = {n for n, v in (R.get("crewDefined") or {}).items() if v}
+    crew = None
+    if built or runs:
+        crew = {"agents": len(built | set(runs)), "built": len(built), "usedThisYear": len([n for n, v in runs.items() if v]),
+                "runs": sum(runs.values()), "workflows": sum(A.get("workflows", 0) for A in R["agents"].values()),
+                "top": [{"name": agent_label(n), "runs": v} for n, v in runs.most_common(5)]}
 
     code = None
     X = R.get("code")
@@ -352,7 +400,8 @@ def summarise(R, name, hide, hide_all, show):
                    "byDay": {d: R["days"][d] for d in days}},
         "projects": {"count": len([p for p, v in R["projects"].items() if v]),
                      "top": [{"name": label(p), "prompts": n} for p, n in C(R["projects"]).most_common(5)]},
-        "agents": agents,
+        "tools": agents,
+        "crew": crew,
         "code": code,
     }
 
@@ -421,6 +470,7 @@ def main():
     collect_claude(R, a.year)
     collect_codex(R, a.year)
     if not a.no_git: collect_code(R, a.year, a.repos, CWDS, a.github)
+    collect_crew(R, a.repos, CWDS)
     if a.export:
         json.dump(plain(R), open(a.export, "w", encoding="utf-8"))
         print(f"Saved {R['prompts']:,} prompts from {R['machine']} to {a.export}.\n"
@@ -429,6 +479,7 @@ def main():
     for f in a.add:
         R = merge(plain(R), json.load(open(f, encoding="utf-8")))
     R["days"], R["projects"] = C(R["days"]), C(R["projects"])
+    R["crewDefined"] = C(R.get("crewDefined") or {})
     if not R["prompts"] and not R["agents"]:
         sys.exit(f"No AI agent history from {a.year} found (looked in ~/.claude and ~/.codex).")
 
@@ -440,7 +491,12 @@ def main():
     open(hp, "w", encoding="utf-8").write(page("story", W, a.site))
     t = W["totals"]
     print(f"\n  {t['prompts']:,} prompts · {t['activeDays']} days · {t['sessions']} sessions · ~${t['spendUSD']:,} of Claude tokens")
-    print("  Agents: " + ", ".join(f"{g['name']} ({g['prompts']:,} prompts" + (f", {g['backgroundJobs']} background jobs" if g.get('backgroundJobs') else "") + ")" for g in W["agents"]))
+    print("  Tools: " + (", ".join(f"{g['name']} ({g['prompts']:,} prompts)" for g in W["tools"] if g["role"] == "driven") or "none"))
+    helpers = [g for g in W["tools"] if g["role"] == "helper"]
+    if W.get("crew"):
+        k = W["crew"]
+        print(f"  Crew: {k['agents']} agents ({k['built']} built, {k['usedThisYear']} used this year, {k['runs']} runs). Top: " + ", ".join(a["name"] for a in k["top"]))
+    if helpers: print("  Helpers: " + ", ".join(f"{g['name']} ({g.get('backgroundJobs', 0)} jobs handed to it)" for g in helpers))
     if W.get("code"):
         k = W["code"]
         print(f"  Commits: {k['commits']:,} in {k['repos']} repos, {round(k['aiShare'] * 100)}% credited to an AI agent ({', '.join(k['sources'])})")

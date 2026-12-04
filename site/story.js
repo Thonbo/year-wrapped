@@ -37,9 +37,9 @@ if (W.first) {
 const mm = max(W.months), firstM = Math.max(0, W.months.findIndex(v => v)), MON = MONTHS.map(m => m.slice(0, 3));
 const mcols = W.months.map((v, i) => i < firstM ? '' : `<div class="${i == W.topMonth ? 'pk' : ''}"><div class="st">${'<i></i>'.repeat(Math.max(v ? 1 : 0, Math.round(v / mm * 14)))}</div><span>${MON[i]}</span></div>`).join('');
 const novel = W.words > 70000 ? 'about the length of a novel' : W.words > 20000 ? 'a long essay collection' : 'and counting';
-const crew = W.agents.map(a => [a.name, (a.prompts || 0) + (a.backgroundJobs || 0)]);
+const crewTools = W.driven.map(a => [a.name, a.prompts || 0]);
 const spendModels = W.models.filter(m => m[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 4).map(([m, , c]) => [model(m), c]);
-const multi = W.agents.length > 1;
+const multi = W.driven.length > 1;
 
 // [background, text colour, html, decoration]
 const C = [
@@ -47,8 +47,10 @@ const C = [
   `<div class="shape" style="background:var(--sun);width:300px;height:300px;left:-120px;top:-60px"></div><div class="shape ring" style="border-color:#120a06;width:300px;height:300px;right:-120px;bottom:-130px"></div>`],
  ['var(--cobalt)', '#fff', `<div class="lead">This year, that's</div><div class="mega">${f(W.prompts)}</div><h2>prompts to AI agents.</h2><p><b>${f(W.words)} words</b>, ${novel}, over <b>${f(W.sessions)} sessions</b>.</p>`,
   `<div class="shape" style="background:var(--pink);width:220px;height:220px;right:-80px;top:110px"></div>${dots(120, Math.round(120 * Math.min(1, W.prompts / 4000)))}`],
- ...(multi ? [['var(--night)', 'var(--sun)', `<div class="lead" style="color:#fff">The crew</div><div class="mega sm">${W.agents.length} agents</div><p style="color:#fff">Prompts and background jobs per agent.</p><div style="color:#fff">${list(crew, f, 0)}</div>`,
+ ...(W.crew && W.crew.agents ? [['var(--night)', 'var(--sun)', `<div class="lead" style="color:#fff">The crew</div><div class="mega">${f(W.crew.agents)}</div><h2>agents.</h2><p style="color:#fff"><b>${f(W.crew.built)} built</b> by hand${W.crew.runs ? `, sent on <b>${f(W.crew.runs)} runs</b> this year` : ''}${W.crew.workflows ? ` and ${f(W.crew.workflows)} multi-agent workflow${W.crew.workflows == 1 ? '' : 's'}` : ''}.</p>${W.crew.top.length ? `<div style="color:#fff">${list(W.crew.top.map(a => [a.name, a.runs]), v => f(v) + ' runs', 0)}</div>` : ''}`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-50px"></div>`]] : []),
+ ...(multi ? [['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">The tools</div><div class="mega sm">${W.driven.length} tools</div><p style="color:#fff">Prompts typed into each one.</p><div style="color:#fff">${list(crewTools, f, 0)}</div>`,
+  `<div class="shape ring" style="border-color:var(--mint);width:200px;height:200px;right:-90px;top:-60px"></div>`]] : []),
  ['var(--sun)', '#141006', `<div class="lead">Showed up on</div><div class="mega">${W.activeDays}</div><h2>days.</h2><p>Longest run: <b>${W.streak} days in a row</b>. Biggest day: <b>${date(W.busiestDay[0])}</b>, with ${f(W.busiestDay[1])} prompts.</p><div class="cal">${cal}</div>`,
   `<div class="shape" style="background:var(--coral);width:160px;height:160px;right:-50px;top:70px"></div>`],
  ['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">Peak hour</div><div class="mega">${hr(W.peakHour)}</div><div><div class="hist">${W.hours.map((v, i) => `<div class="${i == W.peakHour ? 'pk' : ''}" style="height:${3 + 97 * v / max(W.hours)}%;animation-delay:${i * 25}ms"></div>`).join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div><p style="color:#fff">Favourite day: <b>${DAYS[W.topDay]}</b>. ${weekend}% of prompts landed on a weekend.</p>`,
@@ -65,7 +67,7 @@ const C = [
   `<div class="shape" style="background:var(--pink);width:150px;height:150px;left:-60px;top:70px"></div>`]] : []),
  ...(W.models.length ? [['var(--night)', 'var(--pink)', `<div class="lead" style="color:#fff">Main model</div><div class="mega sm">${esc(model(W.models[0][0]))}</div><p style="color:#fff">It answered <b>${f(W.models[0][1])} times</b>.</p><div style="color:#fff">${list(W.models.slice(1, 5).map(([m, v]) => [model(m), v]), f)}</div>`,
   `<div class="shape" style="background:var(--cobalt);width:260px;height:260px;right:-130px;top:-90px"></div>`]] : []),
- ...(W.jobs ? [['var(--night)', 'var(--lime)', `<div class="lead" style="color:#fff">Agents briefing agents</div><div class="mega">${f(W.jobs)}</div><h2>jobs handed to ${esc(W.jobsAgent)}.</h2><p style="color:#fff">Background runs started by another agent or a script, not typed by hand${W.images ? `. Along the way, <b>${f(W.images)} images</b> were generated` : ''}.</p>`,
+ ...(W.jobs ? [['var(--night)', 'var(--lime)', `<div class="lead" style="color:#fff">The helpers</div><div class="mega">${f(W.jobs)}</div><h2>jobs handed to ${esc(W.jobsAgent)}.</h2><p style="color:#fff">Not typed by hand: ${W.driven.length == 1 ? esc(W.driven[0].name) : 'your other tools'} briefed it in the background${W.images ? `. Along the way, <b>${f(W.images)} images</b> were generated` : ''}.</p>`,
   `${dots(160, Math.min(160, Math.round((W.images || W.jobs) / 4)))}<div class="shape" style="background:var(--lime);width:170px;height:170px;right:-60px;top:70px"></div>`]] : []),
  ...(W.code ? [['var(--cobalt)', '#fff', `<div class="lead">Shipped</div><div class="mega">${f(W.code.commits)}</div><h2>commits in ${f(W.code.repos)} repos.</h2><p><b>${Math.round(W.code.aiShare * 100)}%</b> credit an AI agent as co-author. Longest commit streak: <b>${W.code.longestStreak} days</b>.</p>${list((W.code.top || []).map(r => [r.name, r.commits]), f, 0)}`,
   `<div class="shape" style="background:var(--mint);width:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;height:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;right:-50px;top:60px"></div>`]] : []),
@@ -74,7 +76,7 @@ const C = [
  ...(W.spend ? [['var(--coral)', '#120a06', `<div class="lead">Token spend</div><div class="mega">$${f(W.spend)}</div><h2>at API prices.</h2><p>What the same tokens would cost at list price. On a subscription, the bill was a lot smaller.</p>${list(spendModels, v => '$' + f(v), 0)}`,
   `<div class="shape" style="background:var(--sun);width:190px;height:190px;right:-70px;top:70px"></div>`]] : []),
  ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:34px">${owner} ${W.year} of building with AI</h2><div class="grid2 tight">
-   <div><b>${f(W.prompts)}</b><span>prompts</span></div>${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.agents.length}</b><span>agent${W.agents.length == 1 ? '' : 's'}</span></div>`}
+   <div><b>${f(W.prompts)}</b><span>prompts</span></div>${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.crew ? W.crew.agents : W.driven.length}</b><span>${W.crew ? 'agents' : 'tools'}</span></div>`}
    <div><b>${W.activeDays}</b><span>active days</span></div><div><b>${W.projects[0] ? label(W.projects[0][0]) : '–'}</b><span>top project</span></div></div>
    <div class="make"><span>Make yours: ask your coding agent</span><div class="prompt">“${esc(WR.PROMPT)}”<button class="copy" id="copyPrompt">Copy</button></div></div>
    <div class="actions row">

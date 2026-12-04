@@ -169,7 +169,74 @@
     }
    }
   },
-  "agents": {
+  "code": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Git commits in the year: the user's own and commits authored by AI agents. Bots excluded.",
+   "properties": {
+    "commits": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "aiCommits": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "aiShare": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "repos": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "activeDays": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "longestStreak": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "byHour": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 24,
+     "maxItems": 24
+    },
+    "top": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "commits": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "local",
+       "github"
+      ]
+     }
+    }
+   }
+  },
+  "tools": {
    "type": "array",
    "items": {
     "type": "object",
@@ -277,50 +344,43 @@
         }
        }
       }
+     },
+     "role": {
+      "enum": [
+       "driven",
+       "helper"
+      ]
      }
     }
-   }
+   },
+   "description": "Coding tools. role 'driven': the user typed prompts into it. 'helper': it only ran jobs other tools or scripts handed it."
   },
-  "code": {
+  "crew": {
    "type": [
     "object",
     "null"
    ],
-   "description": "Git commits in the year: the user's own and commits authored by AI agents. Bots excluded.",
+   "description": "Agents: subagents the user built plus those their tools ran this year.",
    "properties": {
-    "commits": {
+    "agents": {
      "type": "integer",
      "minimum": 0
     },
-    "aiCommits": {
+    "built": {
      "type": "integer",
      "minimum": 0
     },
-    "aiShare": {
-     "type": "number",
-     "minimum": 0,
-     "maximum": 1
-    },
-    "repos": {
+    "usedThisYear": {
      "type": "integer",
      "minimum": 0
     },
-    "activeDays": {
+    "runs": {
      "type": "integer",
      "minimum": 0
     },
-    "longestStreak": {
+    "workflows": {
      "type": "integer",
      "minimum": 0
-    },
-    "byHour": {
-     "type": "array",
-     "items": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "minItems": 24,
-     "maxItems": 24
     },
     "top": {
      "type": "array",
@@ -330,20 +390,11 @@
        "name": {
         "type": "string"
        },
-       "commits": {
+       "runs": {
         "type": "integer",
         "minimum": 0
        }
       }
-     }
-    },
-    "sources": {
-     "type": "array",
-     "items": {
-      "enum": [
-       "local",
-       "github"
-      ]
      }
     }
    }

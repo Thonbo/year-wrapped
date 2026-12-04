@@ -26,7 +26,7 @@ window.WR = (() => {
   // Flatten wrapped.json into what the cards need. Missing fields fall back to zero.
   function normalize(j) {
     if (!j || !j.totals || !j.rhythm) throw new Error('Not a Year Wrapped file');
-    const T = j.totals, R = j.rhythm, agents = j.agents || [];
+    const T = j.totals, R = j.rhythm, agents = j.tools || j.agents || [];
     const sumBy = (key, sub, val) => {
       const m = {};
       agents.forEach(a => (a[key] || []).forEach(x => { m[x[sub]] = (m[x[sub]] || 0) + (x[val] || 0); }));
@@ -48,6 +48,9 @@ window.WR = (() => {
       jobs: agents.reduce((s, a) => s + (a.backgroundJobs || 0), 0), jobsAgent: jobsAgent ? jobsAgent.name : '',
       images: agents.reduce((s, a) => s + (a.images || 0), 0),
       code: j.code || null,
+      driven: agents.filter(a => a.role ? a.role !== 'helper' : (a.prompts || 0) > 0),
+      helpers: agents.filter(a => a.role ? a.role === 'helper' : !(a.prompts > 0)),
+      crew: j.crew || null,
       first: j.period?.from || dk[0], last: j.period?.to || dk[dk.length - 1], computers: j.computers || 1,
       peakHour: top(R.byHour || [0]), topDay: top(R.byWeekday || [0]), topMonth: top(R.byMonth || [0]),
     };

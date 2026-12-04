@@ -9,8 +9,8 @@
  },
  "computers": 1,
  "totals": {
-  "prompts": 2470,
-  "words": 104532,
+  "prompts": 2479,
+  "words": 104667,
   "sessions": 130,
   "activeDays": 104,
   "longestStreak": 8,
@@ -18,9 +18,9 @@
    "date": "2026-05-16",
    "prompts": 150
   },
-  "tokensOutput": 34455968,
-  "tokensContext": 12168983913,
-  "spendUSD": 5727
+  "tokensOutput": 34646598,
+  "tokensContext": 12291966749,
+  "spendUSD": 5746
  },
  "rhythm": {
   "byHour": [
@@ -39,7 +39,7 @@
    175,
    262,
    254,
-   247,
+   256,
    77,
    43,
    51,
@@ -54,7 +54,7 @@
    392,
    293,
    404,
-   411,
+   420,
    359,
    224
   ],
@@ -70,7 +70,7 @@
    224,
    287,
    339,
-   288
+   297
   ],
   "byDay": {
    "2026-03-02": 17,
@@ -176,7 +176,7 @@
    "2026-12-01": 117,
    "2026-12-02": 18,
    "2026-12-03": 98,
-   "2026-12-04": 55
+   "2026-12-04": 64
   }
  },
  "projects": {
@@ -196,7 +196,7 @@
    },
    {
     "name": "Private project C",
-    "prompts": 79
+    "prompts": 84
    },
    {
     "name": "Private project D",
@@ -204,21 +204,21 @@
    }
   ]
  },
- "agents": [
+ "tools": [
   {
    "name": "Claude Code",
    "vendor": "Anthropic",
-   "prompts": 2470,
+   "prompts": 2479,
    "sessions": 130,
    "activeDays": 104,
-   "tokensOutput": 34455968,
-   "tokensContext": 12168983913,
-   "spendUSD": 5727,
+   "tokensOutput": 34646598,
+   "tokensContext": 12291966749,
+   "spendUSD": 5746,
    "models": [
     {
      "model": "claude-opus-5-5",
-     "turns": 14789,
-     "spendUSD": 1997
+     "turns": 14865,
+     "spendUSD": 2006
     },
     {
      "model": "claude-opus-5",
@@ -227,8 +227,8 @@
     },
     {
      "model": "claude-sonnet-5-5",
-     "turns": 5060,
-     "spendUSD": 294
+     "turns": 5159,
+     "spendUSD": 305
     },
     {
      "model": "claude-sonnet-5",
@@ -246,18 +246,19 @@
      "spendUSD": 6
     }
    ],
+   "role": "driven",
    "tools": [
     {
      "name": "Bash",
-     "uses": 7524
+     "uses": 7584
     },
     {
      "name": "Browser",
-     "uses": 2708
+     "uses": 2719
     },
     {
      "name": "Read",
-     "uses": 1689
+     "uses": 1699
     },
     {
      "name": "Edit",
@@ -307,6 +308,7 @@
      "turns": 158
     }
    ],
+   "role": "helper",
    "tools": [
     {
      "name": "exec",
@@ -323,9 +325,38 @@
    ]
   }
  ],
+ "crew": {
+  "agents": 20,
+  "built": 16,
+  "usedThisYear": 8,
+  "runs": 28,
+  "workflows": 1,
+  "top": [
+   {
+    "name": "general-purpose",
+    "runs": 17
+   },
+   {
+    "name": "deck-producer",
+    "runs": 4
+   },
+   {
+    "name": "ux-researcher",
+    "runs": 2
+   },
+   {
+    "name": "Private agent A",
+    "runs": 1
+   },
+   {
+    "name": "claude-code-guide",
+    "runs": 1
+   }
+  ]
+ },
  "code": {
-  "commits": 2605,
-  "aiCommits": 1260,
+  "commits": 2609,
+  "aiCommits": 1264,
   "aiShare": 0.484,
   "repos": 61,
   "activeDays": 204,
@@ -346,7 +377,7 @@
    104,
    113,
    134,
-   152,
+   156,
    100,
    62,
    86,
