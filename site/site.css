@@ -126,3 +126,6 @@ body.story .deck{flex-shrink:0;height:min(860px,calc(100dvh - 130px));min-height
 .card .foot a{color:inherit}
 body.story .deck{height:min(880px,calc(100dvh - 24px));min-height:560px}
 @media (max-width:480px){body.story .deck{height:100dvh;min-height:0}}
+
+/* horizontal swipes belong to the story, vertical scrolling stays with the browser */
+body.story .deck{touch-action:pan-y}

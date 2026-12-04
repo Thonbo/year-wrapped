@@ -107,8 +107,20 @@ function go(n) {
   else if (!paused) requestAnimationFrame(() => requestAnimationFrame(() => { fills[i].style.transition = `width ${DUR}ms linear`; fills[i].style.width = '100%'; }));
   if (!paused && i < C.length - 1) t = setTimeout(() => go(i + 1), DUR);
 }
-deck.querySelector('.next').onclick = () => { if (i < C.length - 1) go(i + 1); };
-deck.querySelector('.prev').onclick = () => go(i - 1);
+let swipedAt = 0;   // a swipe also ends in a tap on the tap zones: ignore that tap
+deck.querySelector('.next').onclick = () => { if (Date.now() - swipedAt > 400 && i < C.length - 1) go(i + 1); };
+deck.querySelector('.prev').onclick = () => { if (Date.now() - swipedAt > 400) go(i - 1); };
+// Swipe left for the next slide, right for the previous one. Mostly-vertical moves are left alone.
+let sx = 0, sy = 0, tracking = false;
+deck.ontouchstart = e => { if (e.touches.length != 1) return; tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+deck.ontouchend = e => {
+  if (!tracking) return; tracking = false;
+  const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  swipedAt = Date.now();
+  if (dx < 0 && i < C.length - 1) go(i + 1); else if (dx > 0) go(i - 1);
+};
+deck.ontouchcancel = () => { tracking = false; };
 deck.querySelector('.pause').onclick = e => { e.stopPropagation(); paused = !paused; e.target.textContent = paused ? '▶' : '❚❚'; go(i); };
 deck.querySelector('.actions').addEventListener('click', e => e.stopPropagation());
 deck.querySelector('#copyPrompt').onclick = e => WR.copy(WR.PROMPT, e.target);
