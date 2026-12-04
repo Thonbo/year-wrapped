@@ -73,15 +73,14 @@ const C = [
   `${dots(160, Math.round(160 * Math.min(1, W.tokensOut / 5e7)))}<div class="shape ring" style="border-color:#04140e;width:230px;height:230px;right:-100px;top:60px"></div>`]] : []),
  ...(W.spend ? [['var(--coral)', '#120a06', `<div class="lead">Token spend</div><div class="mega">$${f(W.spend)}</div><h2>at API prices.</h2><p>What the same tokens would cost at list price. On a subscription, the bill was a lot smaller.</p>${list(spendModels, v => '$' + f(v), 0)}`,
   `<div class="shape" style="background:var(--sun);width:190px;height:190px;right:-70px;top:70px"></div>`]] : []),
- ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:40px">${owner} ${W.year} of building with AI</h2><div class="grid2">
-   <div><b>${f(W.prompts)}</b><span>prompts</span></div><div><b>${W.activeDays}</b><span>active days</span></div>
-   ${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.agents.length}</b><span>agent${W.agents.length == 1 ? '' : 's'}</span></div>`}<div><b>${W.projectCount}</b><span>projects</span></div>
-   <div><b>${hr(W.peakHour)}</b><span>peak hour</span></div><div><b>${W.projects[0] ? label(W.projects[0][0]) : '–'}</b><span>top project</span></div></div>
-   <div class="actions">
-     <a class="btn" href="${SITE}vs.html">${isHome ? `Go head to head with ${me || 'them'}` : 'Go head to head'}</a>
-     <a class="btn ghost" href="${SITE}make.html">Make your own</a>
-     <button class="btn ghost" id="openFile">Open a wrapped.json</button></div>
-   <p class="foot">From local AI agent history on ${W.computers} computer${W.computers > 1 ? 's' : ''}, ${date(W.first)} to ${date(W.last)}${W.code ? (W.code.sources.includes('github') ? ', plus git commits here and on GitHub' : ', plus local git commits') : ''}. Counts only: no prompts or files.${isHome ? ' Data: <a href="wrapped.json" style="color:inherit">wrapped.json</a>' : ''}</p>`,
+ ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:34px">${owner} ${W.year} of building with AI</h2><div class="grid2 tight">
+   <div><b>${f(W.prompts)}</b><span>prompts</span></div>${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.agents.length}</b><span>agent${W.agents.length == 1 ? '' : 's'}</span></div>`}
+   <div><b>${W.activeDays}</b><span>active days</span></div><div><b>${W.projects[0] ? label(W.projects[0][0]) : '–'}</b><span>top project</span></div></div>
+   <div class="make"><span>Make yours: ask your coding agent</span><div class="prompt">“${esc(WR.PROMPT)}”<button class="copy" id="copyPrompt">Copy</button></div></div>
+   <div class="actions row">
+     <a class="btn" href="${SITE}vs.html">${isHome && me ? `Take on ${me}` : 'Head to head'}</a>
+     <button class="btn ghost" id="openFile">Open a file</button></div>
+   <p class="foot">For AI agents: instructions at <a href="${SITE}llms.txt">/llms.txt</a>. ${isHome ? `This Wrapped's data is open at <a href="${SITE}wrapped.json">/wrapped.json</a>. ` : ''}Drop any wrapped.json on this page to view it; it stays in your browser. Counts only, no prompts or files. <a href="${SITE}make.html">How it works</a> · <a href="https://github.com/Thonbo/year-wrapped">Source</a></p>`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-40px"></div>`],
 ];
 
@@ -111,6 +110,7 @@ deck.querySelector('.next').onclick = () => { if (i < C.length - 1) go(i + 1); }
 deck.querySelector('.prev').onclick = () => go(i - 1);
 deck.querySelector('.pause').onclick = e => { e.stopPropagation(); paused = !paused; e.target.textContent = paused ? '▶' : '❚❚'; go(i); };
 deck.querySelector('.actions').addEventListener('click', e => e.stopPropagation());
+deck.querySelector('#copyPrompt').onclick = e => WR.copy(WR.PROMPT, e.target);
 deck.querySelector('#openFile').onclick = async () => { const j2 = await WR.pickFile(); if (j2) { clearTimeout(t); render(j2, false); } };
 onkeydown = e => { if (e.key == 'ArrowRight' || e.key == ' ') { e.preventDefault(); go(i + 1); } if (e.key == 'ArrowLeft') go(i - 1); };
 window.go = go; window.setPaused = v => { paused = v; };
