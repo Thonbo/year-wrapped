@@ -1,0 +1,6 @@
+.DS_Store
+.claude/
+.netlify/
+site/collect.py
+head-to-head-*.pdf
+*.export.json

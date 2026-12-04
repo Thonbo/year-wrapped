@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Make your Claude Code Wrapped</title>
+<meta name="description" content="Turn your local Claude Code history into a year-in-review story. One command, nothing uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+body{display:block;overflow:auto;color:#fff}
+.page{max-width:620px;margin:0 auto;background:var(--night);min-height:100dvh}
+.hero{background:var(--cobalt);padding:44px 26px 34px;position:relative;overflow:hidden}
+.hero .c1{position:absolute;width:220px;height:220px;border-radius:50%;background:var(--pink);right:-70px;top:-60px}
+.hero h1{font-weight:900;font-size:clamp(44px,12vw,64px);line-height:.9;letter-spacing:-.04em;position:relative;margin-top:12px}
+.hero p{position:relative;font-weight:500;font-size:17px;margin-top:16px;max-width:38ch}
+.k{font-weight:700;font-size:13px;position:relative}
+section{padding:28px 26px;border-top:1px solid #ffffff1c}
+section h2{font-size:26px;margin:0}
+section p{font-size:16px;margin-top:10px;max-width:none;color:#ffffffcc}
+section p b{color:#fff}
+pre{background:#000;color:var(--lime);font:500 12.5px/1.55 ui-monospace,Menlo,monospace;padding:14px 14px 14px;border-radius:12px;white-space:pre-wrap;word-break:break-word;margin-top:12px;position:relative}
+.copy{position:absolute;right:8px;top:8px;background:#ffffff22;color:#fff;border:0;border-radius:99px;font:700 11px Archivo;padding:6px 10px;cursor:pointer}
+.n{display:inline-block;background:var(--lime);color:#000;border-radius:99px;width:28px;height:28px;text-align:center;line-height:28px;font-weight:900;margin-right:8px}
+a{color:var(--mint)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+</style></head><body><div class="page">
+<div class="hero"><div class="c1"></div><div class="k">Claude Code Wrapped · 2026</div><h1>Make your own.</h1>
+<p>Your year with Claude Code as a story you can share, and a head-to-head with anyone who sends you theirs. It's built from your own history, and nothing is uploaded.</p>
+<div class="cta" style="position:relative"><a class="btn" href="./">See an example</a></div></div>
+
+<section><h2><span class="n">1</span>Let Claude Code do it</h2>
+<p>Open Claude Code in any folder and paste this. Claude downloads the script, runs it on your history, and lets you hide client names before you share anything.</p>
+<pre><span class="c">Make my Claude Code Wrapped. Download https://yearwrapped.thonbo.com/collect.py and run it with python, using --name and my first name. Before you show me the link, list my top projects and ask whether any names should be hidden (then rerun with --hide).</span><button class="copy">Copy</button></pre>
+<p>Or install it as a command: run <code>/plugin marketplace add Thonbo/claude-code-wrapped</code>, then <code>/plugin install wrapped@claude-code-wrapped</code>, and type <b>/wrapped</b>.</p></section>
+
+<section><h2><span class="n">2</span>Or run it yourself</h2>
+<p><b>Mac or Linux</b></p>
+<pre><span class="c">curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
+python3 collect.py --name "Your name" --open</span><button class="copy">Copy</button></pre>
+<p><b>Windows (PowerShell)</b></p>
+<pre><span class="c">curl.exe -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
+python collect.py --name "Your name" --open</span><button class="copy">Copy</button></pre>
+<p>Needs Python 3.8 or newer, no packages. Add <code>--hide "client-a,client-b"</code> or <code>--hide-all-projects</code> to keep project names private.</p></section>
+
+<section><h2><span class="n">3</span>Use more than one computer?</h2>
+<p>Claude Code keeps your history on each computer, not in your account. Export from each one, then combine:</p>
+<pre><span class="c"># on the other computer
+python3 collect.py --export laptop.json
+
+# copy laptop.json over, then on this one
+python3 collect.py --name "Your name" --add laptop.json --open</span><button class="copy">Copy</button></pre></section>
+
+<section><h2><span class="n">4</span>Go head to head</h2>
+<p>Every Wrapped ends with <b>Challenge a friend</b>. Send them the link: they run one command and get a scoreboard of you vs them. Got a friend's link already? Add <code>--vs "their link"</code> when you run the script.</p></section>
+
+<section><h2>What's in a link?</h2>
+<p>The script counts what's in <code>~/.claude</code> on your computer: prompts, days, hours, projects, tools, models and tokens. It never sends your prompts or files anywhere. The totals are compressed into the part of the link after <b>#</b>, which browsers never send to the server, so this site stores nothing about you. Token spend is estimated at Claude API list prices.</p>
+<p>Open source on <a href="https://github.com/Thonbo/claude-code-wrapped">GitHub</a>. Inspired by <a href="https://github.com/lpcode808/Wrapped-Claude-Code">lpcode808/Wrapped-Claude-Code</a> and <a href="https://lauphilip.github.io/claude-wrapped-2026/">Philip Lau's Claude Wrapped</a>.</p></section>
+</div>
+<script src="wrapped.js"></script>
+<script>document.querySelectorAll('pre').forEach(p => { const b = p.querySelector('.copy'); b.onclick = () => WR.copy(p.querySelector('.c').textContent, b); });</script>
+</body></html>

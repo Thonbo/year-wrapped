@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-wrapped",
+  "owner": {
+    "name": "Philip Thonbo"
+  },
+  "metadata": {
+    "description": "Claude Code Wrapped: your year with Claude Code as a shareable story."
+  },
+  "plugins": [
+    {
+      "name": "wrapped",
+      "source": "./plugin",
+      "description": "Your year with Claude Code as a shareable Wrapped story, plus head-to-head links. Reads your local history, uploads nothing."
+    }
+  ]
+}

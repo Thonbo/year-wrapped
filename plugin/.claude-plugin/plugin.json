@@ -1,0 +1,9 @@
+{
+  "name": "wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude Code as a shareable Wrapped story, plus head-to-head links. Reads your local history, uploads nothing.",
+  "author": { "name": "Philip Thonbo" },
+  "homepage": "https://yearwrapped.thonbo.com",
+  "repository": "https://github.com/Thonbo/claude-code-wrapped",
+  "license": "MIT"
+}
