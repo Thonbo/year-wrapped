@@ -15,7 +15,7 @@ Nothing is uploaded. Only counts are saved: no prompt text, no file contents.
 
 Python 3.8+, no packages. macOS, Linux and Windows.
 """
-import argparse, collections, datetime as dt, glob, json, os, platform, sys, urllib.request, webbrowser
+import argparse, collections, datetime as dt, glob, json, os, platform, subprocess, sys, urllib.error, urllib.request, webbrowser
 
 SITE = "https://yearwrapped.thonbo.com/"
 SCHEMA = "https://yearwrapped.thonbo.com/schema/v1"
@@ -273,8 +273,17 @@ def page(kind, data, base):
 def load_json(src):
     if src.startswith(("http://", "https://")):
         if "wrapped.json" not in src and not src.endswith(".json"): src = src.rstrip("/") + "/wrapped.json"
-        with urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "year-wrapped"}), timeout=20) as r:
-            return json.loads(r.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "year-wrapped"}), timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.URLError as e:
+            # Python from python.org on macOS often has no CA certificates installed. curl uses the
+            # system's trust store and still verifies the certificate, so fetch with curl instead.
+            if "CERTIFICATE_VERIFY_FAILED" not in str(e): raise
+            out = subprocess.run(["curl.exe" if platform.system() == "Windows" else "curl", "-fsSL", src],
+                                 capture_output=True, text=True, timeout=30)
+            if out.returncode: raise SystemExit(f"Could not download {src}: {out.stderr.strip()}")
+            return json.loads(out.stdout)
     return json.load(open(src, encoding="utf-8"))
 
 
