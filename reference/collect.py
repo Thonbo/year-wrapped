@@ -323,7 +323,8 @@ def plain(x):
 
 
 def summarise(R, name, hide, hide_all, show):
-    days = sorted(k for k, v in R["days"].items() if v)
+    commit_days = {k: v for k, v in ((R.get("code") or {}).get("days") or {}).items() if v}
+    days = sorted({k for k, v in R["days"].items() if v} | set(commit_days))   # a day counts if it has a prompt or a commit
     best = cur = 0; prev = None
     for d in days:
         d = dt.date.fromisoformat(d)
@@ -383,6 +384,8 @@ def summarise(R, name, hide, hide_all, show):
         code = {"commits": X["commits"], "aiCommits": X["aiCommits"],
                 "aiShare": round(X["aiCommits"] / X["commits"], 3), "repos": len([r for r, v in X["repos"].items() if v]),
                 "activeDays": len(cd), "longestStreak": cb, "byHour": X["hours"],
+                "byDay": {d: X["days"][d] for d in cd},
+                "byMonth": [sum(n for d, n in X["days"].items() if d[5:7] == f"{m:02d}") for m in range(1, 13)],
                 "top": [{"name": label(r), "commits": n} for r, n in C(X["repos"]).most_common(3)],
                 "sources": sorted(set(X.get("sources") or []))}
 

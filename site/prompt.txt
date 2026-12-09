@@ -32,7 +32,7 @@ Write wrapped.json in the current folder, in exactly this shape. Use null or 0 f
              "byDay": {"YYYY-MM-DD": prompts}},
   "projects": {"count": 0, "top": [{"name": "...", "prompts": 0}]},
   "code": {"commits": 0, "aiCommits": 0, "aiShare": 0.0, "repos": 0, "activeDays": 0, "longestStreak": 0,
-           "byHour": [24 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local"]},
+           "byHour": [24 numbers], "byDay": {"YYYY-MM-DD": commits}, "byMonth": [12 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local"]},
   "crew": {"agents": 0, "built": 0, "usedThisYear": 0, "runs": 0, "workflows": 0,
            "top": [{"name": "...", "runs": 0}]},
   "tools": [{"name": "Claude Code", "vendor": "Anthropic", "role": "driven", "prompts": 0, "sessions": 0,
@@ -41,7 +41,7 @@ Write wrapped.json in the current folder, in exactly this shape. Use null or 0 f
              "models": [{"model": "...", "turns": 0, "spendUSD": 0}],
              "tools": [{"name": "...", "uses": 0}], "fileTypes": [{"name": "...", "edits": 0}]}]
 }
-How to fill it: totals.prompts and words are summed over all tools; sessions = distinct sessionIds; activeDays = days with at least one prompt; longestStreak = the longest run of consecutive such days; tokensContext = input + cache read + cache write tokens. projects.top = my 5 projects with most prompts, projects.count = all of them. code = null when I said no to git. crew.agents = distinct agents built or run; crew.top = the 5 most run, by runs. tools = one entry per AI tool, with role "driven" if I typed into it and "helper" if it only ran jobs others handed it. spendUSD = those tokens at public API list prices for each model, or null if you do not know them.
+How to fill it: totals.prompts and words are summed over all tools; sessions = distinct sessionIds; activeDays = days with at least one prompt or one commit; longestStreak = the longest run of consecutive such days; period.from and period.to = the first and last such day; tokensContext = input + cache read + cache write tokens. projects.top = my 5 projects with most prompts, projects.count = all of them. code = null when I said no to git. crew.agents = distinct agents built or run; crew.top = the 5 most run, by runs. tools = one entry per AI tool, with role "driven" if I typed into it and "helper" if it only ran jobs others handed it. spendUSD = those tokens at public API list prices for each model, or null if you do not know them.
 
 COMPARE WITH: https://yearwrapped.thonbo.com/wrapped.json (Philip's). If I give you someone else's wrapped.json, as a URL or a file, use that instead.
 

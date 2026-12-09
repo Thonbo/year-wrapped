@@ -30,12 +30,12 @@ if (W.first) {
   const cs = new Date(W.first + 'T12:00:00'); cs.setDate(cs.getDate() - ((cs.getDay() + 6) % 7));
   const ce = new Date(W.last + 'T12:00:00');
   for (const d = new Date(cs); d <= ce; d.setDate(d.getDate() + 1)) {
-    const k = d.toISOString().slice(0, 10), v = W.days[k];
-    cal += `<i class="${v ? 'h' : ''}" style="${v ? `opacity:${.35 + .65 * v / Math.max(1, W.busiestDay[1])}` : ''}"></i>`;
+    const k = d.toISOString().slice(0, 10), v = W.activity[k];
+    cal += `<i class="${v ? 'h' : ''}" style="${v ? `opacity:${.35 + .65 * v / Math.max(1, ...Object.values(W.activity))}` : ''}"></i>`;
   }
 }
-const mm = max(W.months), firstM = Math.max(0, W.months.findIndex(v => v)), MON = MONTHS.map(m => m.slice(0, 3));
-const mcols = W.months.map((v, i) => i < firstM ? '' : `<div class="${i == W.topMonth ? 'pk' : ''}"><div class="st">${'<i></i>'.repeat(Math.max(v ? 1 : 0, Math.round(v / mm * 14)))}</div><span>${MON[i]}</span></div>`).join('');
+const mm = max(W.monthsAll), firstM = Math.max(0, W.monthsAll.findIndex(v => v)), MON = MONTHS.map(m => m.slice(0, 3));
+const mcols = W.monthsAll.map((v, i) => i < firstM ? '' : `<div class="${i == W.topMonth ? 'pk' : ''}"><div class="st">${'<i></i>'.repeat(Math.max(v ? 1 : 0, Math.round(v / mm * 14)))}</div><span>${MON[i]}</span></div>`).join('');
 const novel = W.words > 70000 ? 'about the length of a novel' : W.words > 20000 ? 'a long essay collection' : 'and counting';
 const crewTools = W.driven.map(a => [a.name, a.prompts ? f(a.prompts) + ' prompts' : f(a.sessions || 0) + ' chats']);
 const spendModels = W.models.filter(m => m[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 4).map(([m, , c]) => [model(m), c]);
@@ -57,7 +57,7 @@ const C = [
   `<div class="shape ring" style="border-color:var(--mint);width:240px;height:240px;right:-110px;top:-70px"></div>`],
  ['var(--pink)', '#16060f', `<div class="lead">Building personality</div><div class="mega" style="font-size:96px">${P[1]}</div><h2>${P[0]}</h2><p>${P[2]}</p>`,
   `<div class="shape" style="background:var(--sun);width:340px;height:340px;right:-170px;bottom:-150px"></div>`],
- ['var(--lime)', '#0d1204', `<div class="lead">Hottest month</div><div class="mega sm">${MONTHS[W.topMonth]}</div><p><b>${f(W.months[W.topMonth])} prompts</b> in a single month.</p><div class="cols">${mcols}</div>`,
+ ['var(--lime)', '#0d1204', `<div class="lead">Hottest month</div><div class="mega sm">${MONTHS[W.topMonth]}</div><p><b>${f(W.monthsAll[W.topMonth])} prompts and commits</b> in a single month.</p><div class="cols">${mcols}</div>`,
   `<div class="shape" style="background:var(--cobalt);width:130px;height:130px;right:-30px;top:84px"></div>`],
  ...(W.projects.length ? [['var(--coral)', '#120a06', `<div class="lead">#1 project</div><div class="mega sm">${label(W.projects[0][0])}</div><p>${f(W.projects[0][1])} prompts, out of <b>${W.projectCount} projects</b> this year.</p>${list(W.projects.slice(1, 5), f)}`,
   `<div class="shape ring" style="border-color:#120a06;width:200px;height:200px;right:-90px;top:60px"></div>`]] : []),

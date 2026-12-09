@@ -35,6 +35,9 @@ window.WR = (() => {
     const spendBy = {}; agents.forEach(a => (a.models || []).forEach(m => { if (m.spendUSD) spendBy[m.model] = (spendBy[m.model] || 0) + m.spendUSD; }));
     const days = R.byDay || {}, dk = Object.keys(days).sort();
     const top = a => a.indexOf(Math.max(...a));
+    const cDay = j.code?.byDay || {}, activity = { ...days };
+    Object.keys(cDay).forEach(k => { activity[k] = (activity[k] || 0) + cDay[k]; });
+    const monthsAll = (R.byMonth || Array(12).fill(0)).map((v, i) => v + ((j.code?.byMonth || [])[i] || 0));
     const jobsAgent = agents.filter(a => a.backgroundJobs).sort((a, b) => b.backgroundJobs - a.backgroundJobs)[0];
     return {
       raw: j, name: j.name || '', year: j.year, prompts: T.prompts || 0, words: T.words || 0, sessions: T.sessions || 0,
@@ -52,7 +55,7 @@ window.WR = (() => {
       helpers: agents.filter(a => a.role ? a.role === 'helper' : !(a.prompts > 0)),
       crew: j.crew || null,
       first: j.period?.from || dk[0], last: j.period?.to || dk[dk.length - 1], computers: j.computers || 1,
-      peakHour: top(R.byHour || [0]), topDay: top(R.byWeekday || [0]), topMonth: top(R.byMonth || [0]),
+      peakHour: top(R.byHour || [0]), topDay: top(R.byWeekday || [0]), topMonth: top(monthsAll), monthsAll, activity,
     };
   }
 

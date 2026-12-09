@@ -69,7 +69,8 @@
     },
     "activeDays": {
      "type": "integer",
-     "minimum": 0
+     "minimum": 0,
+     "description": "Days with at least one prompt or one commit"
     },
     "longestStreak": {
      "type": "integer",
@@ -233,6 +234,22 @@
        "github"
       ]
      }
+    },
+    "byDay": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "byMonth": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 12,
+     "maxItems": 12
     }
    }
   },
