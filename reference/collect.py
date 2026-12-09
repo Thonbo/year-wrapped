@@ -244,7 +244,6 @@ def collect_code(R, year, extra_dirs, agent_cwds, use_github):
         X["commits"] += 1; X["aiCommits"] += int(ai_author or bool(AI_CREDIT.search(msg or "")))
         X["repos"][repo] += 1; X["days"][t.date().isoformat()] += 1; X["hours"][t.hour] += 1
 
-    cloud = set(); first_ai = []
     for root in git_roots(extra_dirs, agent_cwds):
         url = run(["git", "-C", root, "remote", "get-url", "origin"], 10).strip()
         m = re.search(r"github\.com[:/](.+?)(?:\.git)?$", url)
@@ -255,14 +254,6 @@ def collect_code(R, year, extra_dirs, agent_cwds, use_github):
         for rec in out.split("\x1e"):
             f = rec.strip().split("\x1f")
             if len(f) >= 5: count(f[0], f[1], f[2], f[3], f[4], repo)
-        # Claude Code on the web makes one claude/... branch per session: the cloud keeps what no computer remembers
-        for ref in run(["git", "-C", root, "for-each-ref", "--format=%(refname:short)", "refs/remotes", "refs/heads"], 30).split():
-            name = ref.split("origin/", 1)[-1]
-            if name.startswith("claude/"): cloud.add((repo, name))
-        # the first commit written by or crediting an AI agent, in any year
-        for rec in run(["git", "-C", root, "log", "--all", "--format=%aI%x1f%an%x1f%B%x1e"], 120).split("\x1e"):
-            f = rec.strip().split("\x1f")
-            if len(f) >= 3 and (AI_AUTHOR.match(f[1] or "") or AI_CREDIT.search(f[2] or "")): first_ai.append(f[0][:10])
     if "local" not in X["sources"]: X["sources"].append("local")
 
     if login:   # repos on GitHub that aren't on this computer (work pushed from other machines)
@@ -272,8 +263,6 @@ def collect_code(R, year, extra_dirs, agent_cwds, use_github):
         for r in repos:
             n = r["nameWithOwner"]
             if r.get("isFork") or n.lower() in local_remotes or (r.get("pushedAt") or "") < since: continue
-            for b in run(["gh", "api", f"repos/{n}/branches?per_page=100", "--paginate", "--jq", ".[].name"], 60).split():
-                if b.startswith("claude/"): cloud.add((n.split("/")[-1], b))
             page = 1
             while True:
                 out = run(["gh", "api", f"repos/{n}/commits?since={since}T00:00:00Z&until={until}T00:00:00Z&per_page=100&page={page}",
@@ -285,7 +274,6 @@ def collect_code(R, year, extra_dirs, agent_cwds, use_github):
                 if len(rows) < 100: break
                 page += 1
         if "github" not in X["sources"]: X["sources"].append("github")
-    X["cloud"] = len(cloud); X["firstAi"] = min(first_ai) if first_ai else None
 
 
 # ---------- Agents the user has built ----------
@@ -396,15 +384,13 @@ def summarise(R, name, hide, hide_all, show):
                 "aiShare": round(X["aiCommits"] / X["commits"], 3), "repos": len([r for r, v in X["repos"].items() if v]),
                 "activeDays": len(cd), "longestStreak": cb, "byHour": X["hours"],
                 "top": [{"name": label(r), "commits": n} for r, n in C(X["repos"]).most_common(3)],
-                "cloudSessions": X.get("cloud", 0), "firstAiCommit": X.get("firstAi"),
                 "sources": sorted(set(X.get("sources") or []))}
 
     return {
         "$schema": SCHEMA,
         "name": name or None, "year": int(R["year"]),
         "generated": dt.date.today().isoformat(),
-        "period": {"from": days[0] if days else None, "to": days[-1] if days else None,
-                   "firstSeen": min([d for d in (days[0] if days else None, (R.get("code") or {}).get("firstAi")) if d] or [None])},
+        "period": {"from": days[0] if days else None, "to": days[-1] if days else None},
         "computers": R["machine"].count(" + ") + 1,
         "totals": {"prompts": R["prompts"], "words": R["words"], "sessions": sum(a["sessions"] for a in agents),
                    "activeDays": len(days), "longestStreak": best,

@@ -1,6 +1,6 @@
 // Year Wrapped story: renders a wrapped.json as tap-through cards into #deck.
 (async () => {
-const { f, short, hr, model, DAYS, MONTHS, date, dateY, esc, persona, SITE } = WR;
+const { f, short, hr, model, DAYS, MONTHS, date, esc, persona, SITE } = WR;
 const deck = document.getElementById('deck');
 const local = window.WRAPPED_LOCAL || null;
 const src = WR.param('src');
@@ -47,8 +47,6 @@ const C = [
   `<div class="shape" style="background:var(--sun);width:300px;height:300px;left:-120px;top:-60px"></div><div class="shape ring" style="border-color:#120a06;width:300px;height:300px;right:-120px;bottom:-130px"></div>`],
  ['var(--cobalt)', '#fff', `<div class="lead">This year, that's</div><div class="mega">${f(W.prompts)}</div><h2>prompts to AI agents.</h2><p><b>${f(W.words)} words</b>, ${novel}, over <b>${f(W.sessions)} sessions</b>.</p>`,
   `<div class="shape" style="background:var(--pink);width:220px;height:220px;right:-80px;top:110px"></div>${dots(120, Math.round(120 * Math.min(1, W.prompts / 4000)))}`],
- ...(W.firstSeen && W.firstSeen < W.first ? [['var(--lime)', '#0d1204', `<div class="lead">Before this story</div><div class="mega sm">${esc(dateY(W.firstSeen))}</div><h2>Where it really started.</h2><p>The first commit written with AI. This Wrapped starts on <b>${date(W.first)}</b> only because that's where your computers' history starts.${W.code && W.code.cloudSessions ? ` Claude Code on the web ran at least <b>${f(W.code.cloudSessions)} more sessions</b> that no computer remembers.` : ''} The real year is bigger than the numbers.</p>`,
-  `<div class="shape ring" style="border-color:#0d1204;width:220px;height:220px;right:-90px;bottom:-70px"></div><div class="shape" style="background:var(--cobalt);width:110px;height:110px;right:40px;top:96px"></div>`]] : []),
  ...(W.crew && W.crew.agents ? [['var(--night)', 'var(--sun)', `<div class="lead" style="color:#fff">The crew</div><div class="mega">${f(W.crew.agents)}</div><h2>agents.</h2><p style="color:#fff"><b>${f(W.crew.built)} built</b> by hand${W.crew.runs ? `, sent on <b>${f(W.crew.runs)} runs</b> this year` : ''}${W.crew.workflows ? ` and ${f(W.crew.workflows)} multi-agent workflow${W.crew.workflows == 1 ? '' : 's'}` : ''}.</p>${W.crew.top.length ? `<div style="color:#fff">${list(W.crew.top.map(a => [a.name, a.runs]), v => f(v) + ' runs', 0)}</div>` : ''}`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-50px"></div>`]] : []),
  ...(multi ? [['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">The tools</div><div class="mega sm">${W.driven.length} tools</div><p style="color:#fff">What you typed into each one.</p><div style="color:#fff">${list(crewTools, v => v, 0)}</div>`,

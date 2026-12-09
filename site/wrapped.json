@@ -5,13 +5,12 @@
  "generated": "2026-12-09",
  "period": {
   "from": "2026-03-02",
-  "to": "2026-12-09",
-  "firstSeen": "2025-11-26"
+  "to": "2026-12-09"
  },
  "computers": 2,
  "totals": {
-  "prompts": 8014,
-  "words": 442283,
+  "prompts": 8016,
+  "words": 442293,
   "sessions": 670,
   "activeDays": 218,
   "longestStreak": 24,
@@ -19,9 +18,9 @@
    "date": "2026-03-31",
    "prompts": 224
   },
-  "tokensOutput": 145007938,
-  "tokensContext": 48098085187,
-  "spendUSD": 23974
+  "tokensOutput": 145055089,
+  "tokensContext": 48119745754,
+  "spendUSD": 23976
  },
  "rhythm": {
   "byHour": [
@@ -34,7 +33,7 @@
    86,
    260,
    383,
-   455,
+   457,
    680,
    598,
    394,
@@ -53,7 +52,7 @@
   "byWeekday": [
    1130,
    1596,
-   1402,
+   1404,
    1145,
    977,
    933,
@@ -71,7 +70,7 @@
    758,
    1029,
    1078,
-   441
+   443
   ],
   "byDay": {
    "2026-03-02": 17,
@@ -291,7 +290,7 @@
    "2026-12-06": 16,
    "2026-12-07": 27,
    "2026-12-08": 33,
-   "2026-12-09": 13
+   "2026-12-09": 15
   }
  },
  "projects": {
@@ -323,12 +322,12 @@
   {
    "name": "Claude Code",
    "vendor": "Anthropic",
-   "prompts": 7984,
+   "prompts": 7986,
    "sessions": 493,
    "activeDays": 218,
-   "tokensOutput": 145007938,
-   "tokensContext": 48098085187,
-   "spendUSD": 23974,
+   "tokensOutput": 145055089,
+   "tokensContext": 48119745754,
+   "spendUSD": 23976,
    "models": [
     {
      "model": "claude-opus-5-5",
@@ -342,8 +341,8 @@
     },
     {
      "model": "claude-sonnet-5-5",
-     "turns": 27557,
-     "spendUSD": 1991
+     "turns": 27596,
+     "spendUSD": 1993
     },
     {
      "model": "claude-sonnet-5",
@@ -365,11 +364,11 @@
    "tools": [
     {
      "name": "Bash",
-     "uses": 28560
+     "uses": 28568
     },
     {
      "name": "Browser",
-     "uses": 9071
+     "uses": 9078
     },
     {
      "name": "Read",
@@ -474,8 +473,8 @@
   ]
  },
  "code": {
-  "commits": 2615,
-  "aiCommits": 1270,
+  "commits": 2616,
+  "aiCommits": 1271,
   "aiShare": 0.486,
   "repos": 61,
   "activeDays": 205,
@@ -490,7 +489,7 @@
    52,
    90,
    139,
-   183,
+   184,
    181,
    183,
    104,
@@ -520,8 +519,6 @@
     "commits": 282
    }
   ],
-  "cloudSessions": 47,
-  "firstAiCommit": "2025-11-26",
   "sources": [
    "github",
    "local"
