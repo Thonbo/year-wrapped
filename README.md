@@ -1,77 +1,62 @@
 # Year Wrapped
 
-Your year of building with AI, told as a tap-through story, with head-to-head scoreboards against anyone who publishes theirs.
+Your year of building with AI, told as a tap-through story, with head-to-head scoreboards against anyone who has one.
 
 **See one: [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com)** · **Make yours: [yearwrapped.thonbo.com/make.html](https://yearwrapped.thonbo.com/make.html)**
 
-- **Any agent, any model.** Reads Claude Code and Codex out of the box. Other tools can be added by your agent, following [`llms.txt`](site/llms.txt).
-- **Open format.** Your result is a plain `wrapped.json` with counts only ([schema](site/schema/v1), [example](site/wrapped.json)). No prompt text, no file contents.
-- **Nothing uploaded.** Everything runs on your computer. The site reads a dropped file in your browser.
+- **One prompt, no script.** You paste a prompt into your own coding agent. It counts your local history with its own short code, and shows you what it runs. There is nothing to download or install.
+- **Any agent, any model.** The prompt covers Claude Code and Codex and tells the agent to count any other AI tool it can find history for.
+- **Open format.** The result is a plain `wrapped.json` with counts only ([schema](site/schema/v1), [example](site/wrapped.json)). No prompt text, commit messages, file contents or paths.
+- **Nothing uploaded.** You watch it by dropping the file on the site. It's read inside your browser.
 
 ## Make yours
 
-Ask your coding agent:
+Copy the prompt from [yearwrapped.thonbo.com/make.html](https://yearwrapped.thonbo.com/make.html) (it's plain text: [`site/prompt.txt`](site/prompt.txt)) and paste it into Claude Code, Codex or any agent that can read files on your computer. It will:
 
-```text
-Make my Year Wrapped from yearwrapped.thonbo.com and put me head to head with Philip.
-```
+1. ask for the year, your first name, and whether to count your GitHub commits;
+2. read your local history and write `wrapped.json`;
+3. show your top projects, repos and agents by name and ask which to hide (clients usually), before you share anything.
 
-It reads [`/llms.txt`](https://yearwrapped.thonbo.com/llms.txt), runs the collector on your history, asks which project names to hide, and opens your Wrapped and the scoreboard.
+Then open [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com) and drop the file on it to watch it, or open [`/vs.html`](https://yearwrapped.thonbo.com/vs.html) and drop it there to go head to head with the author.
 
-Or run it yourself:
-
-```bash
-curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python3 collect.py --name "Your name" --vs https://yearwrapped.thonbo.com/wrapped.json --open
-```
-
-On Windows, use `curl.exe` and `python`. Python 3.8 or newer, no packages.
-
-In Claude Code you can also install it as a plugin and type `/wrapped`:
+In Claude Code you can also install the same instructions as a skill and type `/wrapped`:
 
 ```text
 /plugin marketplace add Thonbo/year-wrapped
 /plugin install wrapped@year-wrapped
 ```
 
-### Options
-
-| Option | What it does |
-|---|---|
-| `--name "Ana"` | Your first name on the cards |
-| `--vs <url or file>` | Writes `head-to-head.html` against someone's wrapped.json (a site URL works if it publishes `/wrapped.json`) |
-| `--hide "client-a,client-b"` | Shows these projects as "Private project" |
-| `--show "a,b"` | Shows only these project names |
-| `--hide-all-projects` | No project names at all |
-| `--export pc.json` / `--add pc.json` | Combine computers: export on one, add on the other |
-| `--render wrapped.json` | Rebuild the pages from an edited wrapped.json |
-| `--out <folder>` | Where to write the files (default: current folder) |
-| `--year 2025` | Another year |
-| `--open` | Open the result in your browser |
-
 ## Sharing and head to head
 
-Publish your `wrapped.json` anywhere: your own site, a gist, a repo. Then:
+Publish your `wrapped.json` anywhere: your site, a gist, a repo. Then:
 
 - `https://yearwrapped.thonbo.com/?src=<url>` plays it as a story
 - `https://yearwrapped.thonbo.com/vs.html?a=<url>&b=<url>` puts two side by side
-- or drop the file on either page; it's read in the browser and never uploaded
+- or drop a file on either page; it never leaves your browser
 
-## What it counts
+## More than one computer
+
+Agents keep history on each computer, not in your account. Run the prompt on each one, then give the files to one agent and ask it to merge them. The prompt says how (add the numbers, recompute streaks).
+
+## What gets counted
 
 | Source | What |
 |---|---|
-| Claude Code: `~/.claude/projects`, `~/.claude/history.jsonl`, Claude desktop Cowork sessions | prompts, words, sessions, days and hours, projects, models, tools, file types edited, tokens, spend at API list prices |
-| Codex: `~/.codex/sessions`, `~/.codex/generated_images` | prompts you typed, background jobs other agents or scripts handed it (`codex exec`), models, images generated, tokens |
-| Anything else | Added by your agent as an `agents` entry, see `llms.txt` |
+| Claude Code: `~/.claude/projects`, `~/.claude/history.jsonl` | prompts, words, sessions, days and hours, projects, models, tools, file types edited, tokens, subagent runs |
+| Codex: `~/.codex/sessions`, `~/.codex/generated_images` | prompts you typed, background jobs other tools handed it (`codex exec`), images generated |
+| Agents you built: `.claude/agents/*.md` | the crew |
+| Git, if you say yes | your commits and AI-authored commits, AI share, streak |
+| Anything else | the agent counts what it can find |
 
 ## Layout
 
 ```text
-plugin/skills/wrapped/collect.py   the collector (served at /collect.py)
-plugin/skills/wrapped/SKILL.md     the /wrapped skill for Claude Code
-site/                              the static site: story (index), head to head (vs), make, llms.txt, schema
-netlify.toml                       publishes site/ and copies collect.py into it
+site/                 the static site: story (index), head to head (vs), make, prompt.txt, llms.txt, schema
+src/                  the parts llms.txt and the skill are built from
+make-llms.sh          builds site/llms.txt and plugin/skills/wrapped/SKILL.md from site/prompt.txt
+plugin/               the /wrapped skill for Claude Code
+reference/collect.py  a reference counter that follows the same rules, to read and check; the flow above never asks anyone to run it
+netlify.toml          publishes site/
 ```
 
 ## Credits

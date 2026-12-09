@@ -78,6 +78,9 @@ window.WR = (() => {
     try { await navigator.clipboard.writeText(text); } catch (e) { window.prompt('Copy this', text); return; }
     const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = t, 1600);
   }
-  const PROMPT = 'Make my Year Wrapped from yearwrapped.thonbo.com and put me head to head with Philip.';
-  return { SITE, here, fetchJson, readFile, pickFile, onDrop, param, normalize, f, short, hr, model, DAYS, MONTHS, date, esc, persona, copy, PROMPT };
+  // The prompt people paste into their own agent: the full, self-contained text of /prompt.txt.
+  const PROMPT_SHORT = 'Make my Year Wrapped: read my local AI history, count only, upload nothing, write wrapped.json, then I drop it on yearwrapped.thonbo.com.';
+  async function getPrompt() { for (const base of [here, SITE]) { try { const r = await fetch(base + 'prompt.txt'); if (r.ok) return await r.text(); } catch (e) {} } return 'Read https://yearwrapped.thonbo.com/llms.txt and follow it to make my Year Wrapped.'; }
+  async function copyPrompt(btn) { return copy(await getPrompt(), btn); }
+  return { SITE, here, fetchJson, readFile, pickFile, onDrop, param, normalize, getPrompt, copyPrompt, PROMPT_SHORT, f, short, hr, model, DAYS, MONTHS, date, esc, persona, copy };
 })();

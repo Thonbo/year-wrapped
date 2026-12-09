@@ -78,11 +78,11 @@ const C = [
  ['var(--sun)', '#141006', `<div class="lead">That's a wrap.</div><h2 style="font-size:34px">${owner} ${W.year} of building with AI</h2><div class="grid2 tight">
    <div><b>${f(W.prompts)}</b><span>prompts</span></div>${W.code ? `<div><b>${f(W.code.commits)}</b><span>commits</span></div>` : `<div><b>${W.crew ? W.crew.agents : W.driven.length}</b><span>${W.crew ? 'agents' : 'tools'}</span></div>`}
    <div><b>${W.activeDays}</b><span>active days</span></div><div><b>${W.projects[0] ? label(W.projects[0][0]) : '–'}</b><span>top project</span></div></div>
-   <div class="make"><span>Make yours: ask your coding agent</span><div class="prompt">“${esc(WR.PROMPT)}”<button class="copy" id="copyPrompt">Copy</button></div></div>
+   <div class="make"><span>Make yours: paste one prompt into your coding agent</span><div class="prompt">${esc(WR.PROMPT_SHORT)}<button class="copy" id="copyPrompt">Copy prompt</button></div></div>
    <div class="actions row">
      <a class="btn" href="${SITE}vs.html">${isHome && me ? `Take on ${me}` : 'Head to head'}</a>
      <button class="btn ghost" id="openFile">Open a file</button></div>
-   <p class="foot">For AI agents: instructions at <a href="${SITE}llms.txt">/llms.txt</a>. ${isHome ? `This Wrapped's data is open at <a href="${SITE}wrapped.json">/wrapped.json</a>. ` : ''}Drop any wrapped.json on this page to view it; it stays in your browser. Counts only, no prompts or files. <a href="${SITE}make.html">How it works</a> · <a href="https://github.com/Thonbo/year-wrapped">Source</a></p>`,
+   <p class="foot">For AI agents: the full instructions are at <a href="${SITE}llms.txt">/llms.txt</a>; there is no script to run. ${isHome ? `This Wrapped's data is open at <a href="${SITE}wrapped.json">/wrapped.json</a>. ` : ''}Drop any wrapped.json on this page to view it; it stays in your browser. Counts only, no prompts or files. <a href="${SITE}make.html">How it works</a> · <a href="https://github.com/Thonbo/year-wrapped">Source</a></p>`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-40px"></div>`],
 ];
 
@@ -125,7 +125,7 @@ deck.ontouchend = e => {
 deck.ontouchcancel = () => { tracking = false; };
 deck.querySelector('.pause').onclick = e => { e.stopPropagation(); paused = !paused; e.target.textContent = paused ? '▶' : '❚❚'; go(i); };
 deck.querySelector('.actions').addEventListener('click', e => e.stopPropagation());
-deck.querySelector('#copyPrompt').onclick = e => WR.copy(WR.PROMPT, e.target);
+deck.querySelector('#copyPrompt').onclick = e => WR.copyPrompt(e.target);
 deck.querySelector('#openFile').onclick = async () => { const j2 = await WR.pickFile(); if (j2) { clearTimeout(t); render(j2, false); } };
 onkeydown = e => { if (e.key == 'ArrowRight' || e.key == ' ') { e.preventDefault(); go(i + 1); } if (e.key == 'ArrowLeft') go(i - 1); };
 window.go = go; window.setPaused = v => { paused = v; };

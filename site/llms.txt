@@ -1,76 +1,57 @@
 # Year Wrapped
 
-> A year of building with AI agents, told as a tap-through story, with head-to-head scoreboards. Built from the history coding agents keep on the user's own computer. Open data format, any agent, any model.
+> A year of building with AI, told as a story, with head-to-head scoreboards. Open format (wrapped.json, counts only), any agent, any model. There is no script to download: your user's own agent does the counting, with the instructions below.
 
-This file is for AI agents. If your user asked you to make their Year Wrapped, or to put them head to head with someone, follow the steps below. Tell the user what you are about to run and what it reads before you run it.
+This file is for AI agents. If your user asked you to make their Year Wrapped, or to put them head to head with someone, the instructions below are the whole job. They are the same text as https://yearwrapped.thonbo.com/prompt.txt, which people can paste into any agent. Tell your user what you are about to read before you read it. The schema is at https://yearwrapped.thonbo.com/schema/v1 and a real example at https://yearwrapped.thonbo.com/wrapped.json.
 
-## What gets read and what gets saved
+Viewing: https://yearwrapped.thonbo.com/ (a Wrapped as a story, ?src=<json url> for anyone's), https://yearwrapped.thonbo.com/vs.html (head to head, ?a=<json url>&b=<json url>). Both also accept a dropped wrapped.json that stays in the browser.
 
-- Reads: Claude Code history in `~/.claude` (session transcripts and the prompt log), Codex history in `~/.codex`, and `git log` of repos in the usual code folders and in folders the agents worked in. With `--github`, also the user's own GitHub repos that aren't cloned on this computer (needs the `gh` CLI, signed in).
-- Saves only counts: prompts, words, days, hours, projects (folder names), tools, models, tokens, commits and repo names, and agent names and runs. No prompt text, commit messages or file contents.
-- Uploads nothing. Output is three local files: `wrapped.json`, `wrapped.html`, and with `--vs`, `head-to-head.html`.
+---
 
-## Steps
+Make my Year Wrapped: a year-in-review of how I built with AI, from the history my AI tools keep on THIS computer. Follow every step. If anything is unclear, ask me.
 
-1. Ask the user for their first name, unless you already know it.
-2. Download the collector (Python 3.8+, standard library only) into a new, empty folder:
-   - macOS / Linux: `curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
-   - Windows PowerShell: `curl.exe -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py`
-   It is the same file as https://github.com/Thonbo/year-wrapped/blob/main/plugin/skills/wrapped/collect.py (about 400 lines, standard library only). Read it before running it.
-3. If `gh auth status` shows the user is signed in to GitHub, ask whether to include `--github`: it counts commits pushed from their other computers. Run it. For a head-to-head, pass someone's wrapped.json with `--vs`. "Philip" on this site means Philip Thonbo, who made it; his file is https://yearwrapped.thonbo.com/wrapped.json:
-   `python3 collect.py --name "<first name>" --vs https://yearwrapped.thonbo.com/wrapped.json`
-   (On Windows use `python`.) Without `--vs` you get the Wrapped only.
-4. The output lists the user's top projects, repos and agents. Before anything is shared, show the user those names and ask if any should be hidden, as clients and employers often should be. Rerun with `--hide "name a,name b"` or `--hide-all-projects`.
-5. Open `head-to-head.html` (or `wrapped.html`) for the user, or rerun with `--open`.
-6. To share, the user can publish their `wrapped.json` anywhere. Anyone can view it at `https://yearwrapped.thonbo.com/?src=<url of the json>`, compare it at `https://yearwrapped.thonbo.com/vs.html?a=<url>&b=<url>`, or drop the file on the page.
+RULES
+1. Local only. Read files on this computer. Upload nothing and post nothing. The one network request allowed is fetching https://yearwrapped.thonbo.com/wrapped.json (data, not code), and only if I ask for a head to head.
+2. Write your own short code or commands for the counting, and show me what you run. Do not download or run anyone else's script, including anything from yearwrapped.thonbo.com.
+3. Counts only. The output must not contain prompt text, commit messages, file contents, file paths, usernames or email addresses. The only free text allowed is the names of projects, repos, agents, tools and models.
+4. Ask me first: which year (default: this one), my first name, and whether to count my GitHub commits (only possible if the gh CLI is signed in).
+5. Before you finish, show my top 10 projects, repos and agents by name and ask which to hide (clients and employers usually should be). Replace each hidden name with "Private project A", "Private repo A", "Private agent A" and so on.
 
-## In Claude Code
+WHAT TO READ (skip what is missing, and tell me what you could not find)
+A. Claude Code: ~/.claude/projects/*/*.jsonl (Windows: %USERPROFILE%\.claude\projects). One JSON object per line, with timestamp, type, cwd, sessionId and message.
+ - A prompt is a line with type "user", message.content a string (or a list with no tool_result block), isMeta and isSidechain not true, and text that does not start with "<". For each prompt record the local-time day, hour, weekday (Monday first), month, word count, and project = last folder name of cwd (skip my home folder, temp and scratch folders).
+ - Lines with type "assistant" carry message.model and message.usage. Per model, sum turns, input_tokens, output_tokens, cache_read_input_tokens and cache_creation_input_tokens.
+ - tool_use blocks in assistant content: count by name (group mcp__server__tool under the server name). For "Agent" or "Task", count input.subagent_type as the agent that was run ("general-purpose" when missing). For "Workflow", count workflows. For "Write" and "Edit", count the extension of input.file_path as a file type.
+ - ~/.claude/history.jsonl also lists typed prompts (display, timestamp in ms, sessionId, project). Use it only for sessions that have no transcript.
+B. Codex: ~/.codex/sessions/**/rollout-*.jsonl. The first line is session_meta. If payload.originator is "codex_exec", a script or another AI tool handed Codex a job: count it as a backgroundJob, not as my prompt. Otherwise my prompts are the user messages that do not start with "<". Also count the files in ~/.codex/generated_images as images.
+C. Any other AI tool you can find local history for (Cursor, Gemini CLI, Copilot, Aider and so on): the same kind of counts, using only fields you can really count.
+D. Agents I built: the .md files in ~/.claude/agents and in each project's .claude/agents.
+E. Git, only if I said yes: in my code folders and in the folders you found above, run git log --all for the year. Count my commits and commits authored by AI agents, no bots. aiCommits = authored by, or "Co-Authored-By", an AI agent.
 
-The same thing is available as a plugin: `/plugin marketplace add Thonbo/year-wrapped`, then `/plugin install wrapped@year-wrapped`, then `/wrapped`.
-
-## The user works on more than one computer
-
-History is stored per computer, not per account. On each other computer run `python3 collect.py --export other.json`, copy the file over, and add `--add other.json` to the command in step 3.
-
-## The user uses other AI tools
-
-The format is model-agnostic. If the user also builds with tools the collector does not read (for example Cursor, Gemini CLI, GitHub Copilot, Windsurf or Aider), and you can read that tool's local history with the user's permission:
-
-1. Add an entry to the `tools` array in `wrapped.json`: `{"name": "...", "vendor": "...", "role": "driven", "prompts": n, "sessions": n, "activeDays": n, "models": [{"model": "...", "turns": n}], "tools": [{"name": "...", "uses": n}]}`. Use only fields you can count. Never copy prompt text.
-2. If you have a timestamp for each prompt, also add them to `totals.prompts`, `totals.words`, the `rhythm` arrays and `rhythm.byDay`, then recompute `totals.activeDays` and `totals.longestStreak`. If you don't, leave the totals alone.
-3. Rebuild the pages: `python3 collect.py --render wrapped.json` (add `--vs <url>` for the head-to-head).
-
-## The wrapped.json format
-
-Schema: https://yearwrapped.thonbo.com/schema/v1. Example: https://yearwrapped.thonbo.com/wrapped.json
-
-```
+OUTPUT
+Write wrapped.json in the current folder, in exactly this shape. Use null or 0 for anything you could not count. Never invent numbers.
 {
   "$schema": "https://yearwrapped.thonbo.com/schema/v1",
-  "name": "Philip", "year": 2026, "generated": "2026-12-04",
-  "period": {"from": "2026-03-02", "to": "2026-12-04"}, "computers": 1,
+  "name": "<first name>", "year": 2026, "generated": "YYYY-MM-DD",
+  "period": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "computers": 1,
   "totals": {"prompts": 0, "words": 0, "sessions": 0, "activeDays": 0, "longestStreak": 0,
              "busiestDay": {"date": "YYYY-MM-DD", "prompts": 0},
              "tokensOutput": 0, "tokensContext": 0, "spendUSD": 0},
-  "rhythm": {"byHour": [24 numbers, local time], "byWeekday": [7 numbers, Monday first],
-             "byMonth": [12 numbers], "byDay": {"YYYY-MM-DD": prompts}},
+  "rhythm": {"byHour": [24 numbers], "byWeekday": [7 numbers, Monday first], "byMonth": [12 numbers],
+             "byDay": {"YYYY-MM-DD": prompts}},
   "projects": {"count": 0, "top": [{"name": "...", "prompts": 0}]},
   "code": {"commits": 0, "aiCommits": 0, "aiShare": 0.0, "repos": 0, "activeDays": 0, "longestStreak": 0,
-           "byHour": [24 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local", "github"]},
+           "byHour": [24 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local"]},
   "crew": {"agents": 0, "built": 0, "usedThisYear": 0, "runs": 0, "workflows": 0,
            "top": [{"name": "...", "runs": 0}]},
-  "tools": [{"name": "Claude Code", "vendor": "Anthropic", "prompts": 0, "sessions": 0, "activeDays": 0,
-              "tokensOutput": 0, "tokensContext": 0, "spendUSD": 0,
-              "role": "driven", "backgroundJobs": 0, "images": 0,
-              "models": [{"model": "...", "turns": 0, "spendUSD": 0}],
-              "tools": [{"name": "...", "uses": 0}], "fileTypes": [{"name": "...", "edits": 0}]}]
+  "tools": [{"name": "Claude Code", "vendor": "Anthropic", "role": "driven", "prompts": 0, "sessions": 0,
+             "activeDays": 0, "tokensOutput": 0, "tokensContext": 0, "spendUSD": 0,
+             "backgroundJobs": 0, "images": 0,
+             "models": [{"model": "...", "turns": 0, "spendUSD": 0}],
+             "tools": [{"name": "...", "uses": 0}], "fileTypes": [{"name": "...", "edits": 0}]}]
 }
-```
+How to fill it: totals.prompts and words are summed over all tools; sessions = distinct sessionIds; activeDays = days with at least one prompt; longestStreak = the longest run of consecutive such days; tokensContext = input + cache read + cache write tokens. projects.top = my 5 projects with most prompts, projects.count = all of them. code = null when I said no to git. crew.agents = distinct agents built or run; crew.top = the 5 most run, by runs. tools = one entry per AI tool, with role "driven" if I typed into it and "helper" if it only ran jobs others handed it. spendUSD = those tokens at public API list prices for each model, or null if you do not know them.
 
-`code` counts the user's own commits plus commits authored by AI agents; `aiCommits` are those authored by an agent or crediting one as co-author. Prompts are messages a person typed. `tools` are the coding tools: `role` is `driven` when the user typed prompts into it, and `helper` when it only ran jobs that other tools or scripts handed it (for example Claude rendering images through `codex exec`). `crew` counts agents: the subagents the user built (agent definition files such as `~/.claude/agents/*.md` and `.claude/agents/*.md` in projects) plus the ones their tools ran this year. Agent names can reveal clients, so ask before showing them, like project names. `backgroundJobs` are runs another agent or a script started (for example Claude handing an image job to Codex); they are not prompts. `spendUSD` is the cost of the same tokens at public API list prices, or null when unknown.
-
-## Pages
-
-- https://yearwrapped.thonbo.com/ : a Wrapped as a story (default: Philip's; `?src=<json url>` for anyone's)
-- https://yearwrapped.thonbo.com/vs.html : head to head (`?a=<json url>&b=<json url>`; b defaults to Philip's)
-- https://yearwrapped.thonbo.com/make.html : the same instructions, for people
+WHEN YOU ARE DONE
+Show me the headline numbers. Then tell me: open https://yearwrapped.thonbo.com/ and drop wrapped.json on the page to watch it as a story, or open https://yearwrapped.thonbo.com/vs.html and drop it there to go head to head with Philip. The file is read inside my browser and never uploaded. To share it, I can publish wrapped.json anywhere and link people to https://yearwrapped.thonbo.com/?src=<its URL>.
+If I use more than one computer: ask me to run you there too, then merge the wrapped.json files by adding the numbers (byDay per date, arrays position by position, tools and models by name) and recomputing activeDays, longestStreak and busiestDay.

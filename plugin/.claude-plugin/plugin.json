@@ -1,7 +1,7 @@
 {
   "name": "wrapped",
-  "version": "2.0.0",
-  "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. Open format, nothing uploaded.",
+  "version": "3.0.0",
+  "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. One prompt, open format, nothing uploaded.",
   "author": {
     "name": "Philip Thonbo"
   },

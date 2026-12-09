@@ -120,7 +120,7 @@ body.story .deck{flex-shrink:0;height:min(860px,calc(100dvh - 130px));min-height
 .grid2.tight{gap:14px 12px;margin-top:16px}.grid2.tight b{font-size:28px}
 .make{margin-top:18px;position:relative;z-index:6}
 .make>span{font-weight:700;font-size:13px}
-.make .prompt{margin-top:6px;background:#141006;color:var(--sun);border-radius:14px;padding:12px 70px 12px 14px;font-weight:700;font-size:14px;line-height:1.35;position:relative}
+.make .prompt{margin-top:6px;background:#141006;color:var(--sun);border-radius:14px;padding:44px 14px 12px 14px;font-weight:700;font-size:14px;line-height:1.35;position:relative}
 .make .copy{position:absolute;right:8px;top:8px;border:0;border-radius:99px;background:var(--sun);color:#141006;font:900 11px Archivo,sans-serif;padding:6px 10px;cursor:pointer}
 .actions.row{flex-direction:row;margin-top:12px}.actions.row .btn{flex:1;padding:12px 10px;font-size:14px}
 .card .foot a{color:inherit}

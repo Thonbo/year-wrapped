@@ -1,8 +1,8 @@
 // Year Wrapped head to head: two wrapped.json files side by side, rendered into #page.
 (async () => {
-const { f, short, hr, model, DAYS, esc, persona, copy, SITE, PROMPT } = WR;
+const { f, short, hr, model, DAYS, esc, persona, copy, SITE, PROMPT_SHORT } = WR;
 const page = document.getElementById('page');
-const local = window.WRAPPED_LOCAL || null;          // {a, b} from collect.py --vs
+const local = window.WRAPPED_LOCAL || null;          // {a, b}
 let A = null, B = null;
 try {
   if (local) { A = local.a; B = local.b; }
@@ -28,12 +28,12 @@ function challenge(W) {
   page.innerHTML = `<div class="hero"><div class="c1"></div><div class="k">Year Wrapped · ${W.year} · head to head</div>
    <h1>You vs ${nb}.</h1><p>${nb}: ${f(W.prompts)} prompts to AI agents, ${W.activeDays} active days and a ${W.streak}-day streak. Your move.</p></div>
    <div class="panel"><h2>Get your score</h2><ol>
-   <li><b>1. Ask your coding agent.</b> Paste this into Claude Code, Codex or any agent that can run commands on your computer. It reads your local history and writes your Wrapped and the head-to-head as files. Nothing is uploaded.
-     <pre><span class="cmd">${esc(PROMPT)}</span><button class="copy">Copy</button></pre></li>
-   <li><b>2. Already have a wrapped.json?</b> Drop it here. It's read in your browser and never leaves it.
+   <li><b>1. Give your coding agent the prompt.</b> Paste it into Claude Code, Codex or any agent that can read files on your computer. It counts your local history with its own code, asks which project names to hide, and writes a wrapped.json. There is no script to download, and nothing is uploaded.
+     <pre><span class="cmd">${esc(PROMPT_SHORT)}</span><button class="copy">Copy full prompt</button></pre></li>
+   <li><b>2. Then drop your wrapped.json here.</b> It's read in your browser and never leaves it.
      <div class="drop" id="drop">Drop wrapped.json, or click to choose</div></li>
    </ol><div class="actions"><a class="btn ghost" style="color:#fff" href="${SITE}">Watch ${nb}'s Wrapped</a></div></div>`;
-  const c = page.querySelector('.copy'); c.onclick = () => copy(PROMPT, c);
+  const c = page.querySelector('.copy'); c.onclick = () => WR.copyPrompt(c);
   page.querySelector('#drop').onclick = async () => { const j = await WR.pickFile(); if (j) { A = j; draw(); } };
 }
 

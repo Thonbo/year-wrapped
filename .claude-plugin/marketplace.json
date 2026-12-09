@@ -10,7 +10,7 @@
     {
       "name": "wrapped",
       "source": "./plugin",
-      "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. Open format, nothing uploaded."
+      "description": "Your year of building with AI (Claude Code, Codex and more) as a story, plus head-to-head scoreboards. One prompt, open format, nothing uploaded."
     }
   ]
 }

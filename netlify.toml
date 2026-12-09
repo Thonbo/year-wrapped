@@ -1,16 +1,17 @@
 [build]
   publish = "site"
-  command = "cp plugin/skills/wrapped/collect.py site/collect.py"
-
-[[headers]]
-  for = "/collect.py"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
+  command = "sh make-llms.sh"
 
 [[headers]]
   for = "/llms.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/prompt.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
 
 [[headers]]
   for = "/schema/*"

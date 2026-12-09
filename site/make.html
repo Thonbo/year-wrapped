@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Make your Year Wrapped · Building with AI</title>
 <meta name="description" content="Ask your coding agent to make your Year Wrapped: your year of building with AI, from your own local history. Open format, nothing uploaded.">
-<link rel="help" href="llms.txt"><link rel="alternate" type="application/json" href="wrapped.json">
+<link rel="help" href="llms.txt"><link rel="alternate" type="text/plain" href="prompt.txt"><link rel="alternate" type="application/json" href="wrapped.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
@@ -18,6 +18,7 @@ section{padding:28px 26px;border-top:1px solid #ffffff1c}
 section h2{font-size:26px;margin:0}
 section p{font-size:16px;margin-top:10px;max-width:none;color:#ffffffcc}
 section p b{color:#fff}
+pre.full{max-height:340px;overflow:auto;font-size:12px}
 pre{background:#000;color:var(--lime);font:500 13px/1.55 ui-monospace,Menlo,monospace;padding:14px 64px 14px 14px;border-radius:12px;white-space:pre-wrap;word-break:break-word;margin-top:12px;position:relative}
 .copy{position:absolute;right:8px;top:8px;background:#ffffff22;color:#fff;border:0;border-radius:99px;font:700 11px Archivo;padding:6px 10px;cursor:pointer}
 .n{display:inline-block;background:var(--lime);color:#000;border-radius:99px;width:28px;height:28px;text-align:center;line-height:28px;font-weight:900;margin-right:8px}
@@ -26,41 +27,34 @@ a{color:var(--mint)} code{font:500 13px ui-monospace,Menlo,monospace;color:#fff}
 .btn.light{background:#fff;color:#000}
 </style></head><body><div class="page">
 <div class="hero"><div class="c1"></div><div class="k">Year Wrapped · 2026</div><h1>Make your own.</h1>
-<p>Your year of building with AI as a story, and a head-to-head with anyone who publishes theirs. It works with any coding agent and any model, and it's built from history that's already on your computer.</p>
+<p>Your year of building with AI as a story, and a head-to-head with anyone who has one. It works with any coding agent and any model. You paste one prompt, and your own agent does the counting from history that's already on your computer.</p>
 <div class="cta"><a class="btn light" href="./">See Philip's</a><a class="btn ghost" href="vs.html">Head to head</a></div></div>
 
-<section><h2><span class="n">1</span>Ask your agent</h2>
-<p>Paste this into Claude Code, Codex, or any coding agent that can run commands on your computer:</p>
-<pre><span class="c">Make my Year Wrapped from yearwrapped.thonbo.com and put me head to head with Philip.</span><button class="copy">Copy</button></pre>
-<p>Your agent reads the instructions at <a href="llms.txt">/llms.txt</a>, runs a small open-source script on your history, asks which project names to hide, and opens your Wrapped and the scoreboard. Leave out "head to head" if you only want your own.</p></section>
+<section><h2><span class="n">1</span>Paste the prompt</h2>
+<p>Into Claude Code, Codex or any coding agent that can read files on your computer. It's plain text, so read it first:</p>
+<pre class="full"><span class="c" id="promptText">Loading the prompt…</span><button class="copy" id="copyFull">Copy</button></pre>
+<p>The same text is at <a href="prompt.txt">/prompt.txt</a>, and agents that browse can read <a href="llms.txt">/llms.txt</a>.</p></section>
 
-<section><h2><span class="n">2</span>Or run it yourself</h2>
-<p><b>Mac or Linux</b></p>
-<pre><span class="c">curl -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python3 collect.py --name "Your name" --vs https://yearwrapped.thonbo.com/wrapped.json --open</span><button class="copy">Copy</button></pre>
-<p><b>Windows (PowerShell)</b></p>
-<pre><span class="c">curl.exe -fsSL https://yearwrapped.thonbo.com/collect.py -o collect.py
-python collect.py --name "Your name" --vs https://yearwrapped.thonbo.com/wrapped.json --open</span><button class="copy">Copy</button></pre>
-<p>Python 3.8+, no packages. It reads Claude Code and Codex out of the box. Add <code>--hide "client-a,client-b"</code> or <code>--hide-all-projects</code> to keep names private.</p></section>
+<section><h2><span class="n">2</span>What your agent does</h2>
+<p><b>It asks you first:</b> the year, your first name, and whether to count your GitHub commits. <b>Then it reads</b> Claude Code history in <code>~/.claude</code> and Codex in <code>~/.codex</code>, and any other AI tool it can find. It writes its own short code to count, and shows you what it runs. There is <b>no script to download</b> from here, and nothing is uploaded.</p>
+<p><b>It asks again before it finishes:</b> your top projects, repos and agents by name, and which to hide. Client names are usually the ones to hide.</p></section>
 
-<section><h2><span class="n">3</span>Use other AI tools too?</h2>
-<p>The format is open and model-agnostic. If you build with Cursor, Gemini CLI, Copilot or anything else, ask your agent to add it: <a href="llms.txt">llms.txt</a> tells it how to add another agent to your <code>wrapped.json</code> from that tool's local history.</p></section>
+<section><h2><span class="n">3</span>Watch it, or go head to head</h2>
+<p>You get a <code>wrapped.json</code>. Open <a href="./">yearwrapped.thonbo.com</a> and drop the file on the page to watch it as a story, or open <a href="vs.html">vs.html</a> and drop it there to be scored against Philip. The file is read inside your browser and never uploaded.</p></section>
 
-<section><h2><span class="n">4</span>More than one computer?</h2>
-<p>Agents keep history on each computer, not in your account. Export on each one, then combine:</p>
-<pre><span class="c"># on the other computer
-python3 collect.py --export laptop.json
+<section><h2><span class="n">4</span>Share it</h2>
+<p>Publish your <code>wrapped.json</code> anywhere (your site, a gist). Anyone can watch it at <code>yearwrapped.thonbo.com/?src=&lt;url&gt;</code>, or compare two files at <code>vs.html?a=&lt;url&gt;&amp;b=&lt;url&gt;</code>.</p></section>
 
-# copy laptop.json over, then on this one
-python3 collect.py --name "Your name" --add laptop.json --open</span><button class="copy">Copy</button></pre></section>
-
-<section><h2><span class="n">5</span>Share it</h2>
-<p>Your result is a plain <code>wrapped.json</code>. Publish it anywhere (your site, a gist) and anyone can watch it at <code>yearwrapped.thonbo.com/?src=&lt;url&gt;</code> or go head to head with it. You can also drop the file on any page here: it's read in your browser and never uploaded.</p></section>
+<section><h2>More than one computer, or other AI tools?</h2>
+<p>Agents keep history on each computer. Run the prompt on each one, then hand the files to one agent and ask it to merge them (the prompt says how). Other tools like Cursor, Gemini CLI or Copilot work the same way: the prompt tells your agent to count whatever local history it can find.</p></section>
 
 <section><h2>What's in a wrapped.json?</h2>
-<p>Counts only: prompts, words, active days, hours, weekdays, months, project names (which you can hide), the agents, models and tools used, tokens, and estimated spend at API list prices. No prompt text and no file contents. <a href="wrapped.json">Philip's</a> is a real example, and the <a href="schema/v1">schema</a> is open.</p>
-<p>Open source on <a href="https://github.com/Thonbo/year-wrapped">GitHub</a>. Inspired by <a href="https://github.com/lpcode808/Wrapped-Claude-Code">lpcode808/Wrapped-Claude-Code</a> and <a href="https://lauphilip.github.io/claude-wrapped-2026/">Philip Lau's Claude Wrapped</a>.</p></section>
+<p>Counts only: prompts, words, active days, hours, weekdays and months, the tools, agents and models used, tokens, commits, estimated spend at API list prices, and names of projects, repos and agents (you choose which to hide). No prompt text, no commit messages, no file contents, no paths. <a href="wrapped.json">Philip's</a> is a real example, and the <a href="schema/v1">schema</a> is open.</p>
+<p>Open source on <a href="https://github.com/Thonbo/year-wrapped">GitHub</a>, with a reference counter you can read to check the rules. Inspired by <a href="https://github.com/lpcode808/Wrapped-Claude-Code">lpcode808/Wrapped-Claude-Code</a> and <a href="https://lauphilip.github.io/claude-wrapped-2026/">Philip Lau's Claude Wrapped</a>.</p></section>
 </div>
 <script src="wrapped.js"></script>
-<script>document.querySelectorAll('pre').forEach(p => { const b = p.querySelector('.copy'); b.onclick = () => WR.copy(p.querySelector('.c').textContent, b); });</script>
+<script>
+WR.getPrompt().then(t => { document.getElementById('promptText').textContent = t; });
+document.getElementById('copyFull').onclick = e => WR.copyPrompt(e.target);
+</script>
 </body></html>
