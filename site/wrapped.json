@@ -9,22 +9,22 @@
  },
  "computers": 2,
  "totals": {
-  "prompts": 7976,
-  "words": 441368,
-  "sessions": 493,
+  "prompts": 8007,
+  "words": 442220,
+  "sessions": 670,
   "activeDays": 218,
   "longestStreak": 24,
   "busiestDay": {
    "date": "2026-03-31",
    "prompts": 224
   },
-  "tokensOutput": 144723341,
-  "tokensContext": 48006273486,
-  "spendUSD": 23959
+  "tokensOutput": 144813448,
+  "tokensContext": 48035243058,
+  "spendUSD": 23963
  },
  "rhythm": {
   "byHour": [
-   263,
+   266,
    56,
    10,
    27,
@@ -32,13 +32,13 @@
    4,
    86,
    260,
-   380,
+   381,
    450,
-   676,
+   680,
    598,
    394,
-   443,
-   506,
+   453,
+   514,
    427,
    325,
    167,
@@ -47,15 +47,15 @@
    407,
    648,
    627,
-   728
+   733
   ],
   "byWeekday": [
    1130,
-   1583,
-   1394,
+   1596,
+   1395,
    1145,
-   963,
-   930,
+   977,
+   933,
    831
   ],
   "byMonth": [
@@ -68,9 +68,9 @@
    335,
    1170,
    758,
-   1012,
-   1065,
-   433
+   1029,
+   1078,
+   434
   ],
   "byDay": {
    "2026-03-02": 17,
@@ -252,8 +252,8 @@
    "2026-10-27": 51,
    "2026-10-28": 17,
    "2026-10-29": 30,
-   "2026-10-30": 49,
-   "2026-10-31": 23,
+   "2026-10-30": 63,
+   "2026-10-31": 26,
    "2026-11-01": 35,
    "2026-11-02": 14,
    "2026-11-03": 53,
@@ -263,7 +263,7 @@
    "2026-11-07": 3,
    "2026-11-08": 25,
    "2026-11-09": 33,
-   "2026-11-10": 38,
+   "2026-11-10": 51,
    "2026-11-11": 106,
    "2026-11-12": 7,
    "2026-11-13": 13,
@@ -290,11 +290,11 @@
    "2026-12-06": 16,
    "2026-12-07": 27,
    "2026-12-08": 33,
-   "2026-12-09": 5
+   "2026-12-09": 6
   }
  },
  "projects": {
-  "count": 163,
+  "count": 164,
   "top": [
    {
     "name": "Private project B",
@@ -322,12 +322,12 @@
   {
    "name": "Claude Code",
    "vendor": "Anthropic",
-   "prompts": 7976,
+   "prompts": 7977,
    "sessions": 493,
    "activeDays": 218,
-   "tokensOutput": 144723341,
-   "tokensContext": 48006273486,
-   "spendUSD": 23959,
+   "tokensOutput": 144813448,
+   "tokensContext": 48035243058,
+   "spendUSD": 23963,
    "models": [
     {
      "model": "claude-opus-5-5",
@@ -341,8 +341,8 @@
     },
     {
      "model": "claude-sonnet-5-5",
-     "turns": 27358,
-     "spendUSD": 1976
+     "turns": 27415,
+     "spendUSD": 1980
     },
     {
      "model": "claude-sonnet-5",
@@ -364,15 +364,15 @@
    "tools": [
     {
      "name": "Bash",
-     "uses": 28503
+     "uses": 28519
     },
     {
      "name": "Browser",
-     "uses": 9062
+     "uses": 9067
     },
     {
      "name": "Read",
-     "uses": 7123
+     "uses": 7125
     },
     {
      "name": "Edit",
@@ -380,7 +380,7 @@
     },
     {
      "name": "Write",
-     "uses": 3038
+     "uses": 3039
     }
    ],
    "fileTypes": [
@@ -390,7 +390,7 @@
     },
     {
      "name": "Markdown",
-     "edits": 1775
+     "edits": 1776
     },
     {
      "name": "TypeScript",
@@ -409,32 +409,36 @@
   {
    "name": "Codex",
    "vendor": "OpenAI",
-   "prompts": 0,
-   "sessions": 0,
-   "activeDays": 5,
-   "backgroundJobs": 147,
+   "prompts": 30,
+   "sessions": 177,
+   "activeDays": 6,
+   "backgroundJobs": 766,
    "images": 937,
-   "tokensTotal": 35837817,
+   "tokensTotal": 156979761,
    "spendUSD": null,
    "models": [
     {
      "model": "gpt-5.6-sol",
-     "turns": 146
+     "turns": 251
+    },
+    {
+     "model": "gpt-5.6-terra",
+     "turns": 3
     }
    ],
-   "role": "helper",
+   "role": "driven",
    "tools": [
     {
      "name": "exec",
-     "uses": 967
+     "uses": 1650
     },
     {
      "name": "wait",
-     "uses": 7
+     "uses": 39
     },
     {
      "name": "js",
-     "uses": 1
+     "uses": 30
     }
    ]
   }
@@ -469,11 +473,11 @@
   ]
  },
  "code": {
-  "commits": 2610,
-  "aiCommits": 1265,
+  "commits": 2612,
+  "aiCommits": 1267,
   "aiShare": 0.485,
   "repos": 61,
-  "activeDays": 204,
+  "activeDays": 205,
   "longestStreak": 21,
   "byHour": [
    176,
@@ -483,7 +487,7 @@
    1,
    9,
    52,
-   88,
+   90,
    138,
    181,
    181,

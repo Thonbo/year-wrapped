@@ -352,7 +352,7 @@ def summarise(R, name, hide, hide_all, show):
             e.update(backgroundJobs=A.get("backgroundJobs", 0), images=A.get("images", 0), tokensTotal=A.get("tokens", 0),
                      spendUSD=None, models=[{"model": m, "turns": n} for m, n in C(A.get("models") or {}).most_common(4)])
         # an agent is something the user types into; a helper only runs jobs other agents or scripts hand it
-        e["role"] = "driven" if e["prompts"] else "helper"
+        e["role"] = "driven" if (e["prompts"] or e["sessions"]) else "helper"
         e["tools"] = [{"name": n, "uses": u} for n, u in C(A.get("tools") or {}).most_common(5)]
         if A.get("fileTypes"):
             e["fileTypes"] = [{"name": n, "edits": u} for n, u in C(A["fileTypes"]).most_common(6) if n != "Other"][:5]

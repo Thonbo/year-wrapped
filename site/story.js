@@ -37,7 +37,7 @@ if (W.first) {
 const mm = max(W.months), firstM = Math.max(0, W.months.findIndex(v => v)), MON = MONTHS.map(m => m.slice(0, 3));
 const mcols = W.months.map((v, i) => i < firstM ? '' : `<div class="${i == W.topMonth ? 'pk' : ''}"><div class="st">${'<i></i>'.repeat(Math.max(v ? 1 : 0, Math.round(v / mm * 14)))}</div><span>${MON[i]}</span></div>`).join('');
 const novel = W.words > 70000 ? 'about the length of a novel' : W.words > 20000 ? 'a long essay collection' : 'and counting';
-const crewTools = W.driven.map(a => [a.name, a.prompts || 0]);
+const crewTools = W.driven.map(a => [a.name, a.prompts ? f(a.prompts) + ' prompts' : f(a.sessions || 0) + ' chats']);
 const spendModels = W.models.filter(m => m[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 4).map(([m, , c]) => [model(m), c]);
 const multi = W.driven.length > 1;
 
@@ -49,7 +49,7 @@ const C = [
   `<div class="shape" style="background:var(--pink);width:220px;height:220px;right:-80px;top:110px"></div>${dots(120, Math.round(120 * Math.min(1, W.prompts / 4000)))}`],
  ...(W.crew && W.crew.agents ? [['var(--night)', 'var(--sun)', `<div class="lead" style="color:#fff">The crew</div><div class="mega">${f(W.crew.agents)}</div><h2>agents.</h2><p style="color:#fff"><b>${f(W.crew.built)} built</b> by hand${W.crew.runs ? `, sent on <b>${f(W.crew.runs)} runs</b> this year` : ''}${W.crew.workflows ? ` and ${f(W.crew.workflows)} multi-agent workflow${W.crew.workflows == 1 ? '' : 's'}` : ''}.</p>${W.crew.top.length ? `<div style="color:#fff">${list(W.crew.top.map(a => [a.name, a.runs]), v => f(v) + ' runs', 0)}</div>` : ''}`,
   `<div class="shape" style="background:var(--coral);width:200px;height:200px;right:-80px;top:-50px"></div>`]] : []),
- ...(multi ? [['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">The tools</div><div class="mega sm">${W.driven.length} tools</div><p style="color:#fff">Prompts typed into each one.</p><div style="color:#fff">${list(crewTools, f, 0)}</div>`,
+ ...(multi ? [['var(--night)', 'var(--mint)', `<div class="lead" style="color:#fff">The tools</div><div class="mega sm">${W.driven.length} tools</div><p style="color:#fff">What you typed into each one.</p><div style="color:#fff">${list(crewTools, v => v, 0)}</div>`,
   `<div class="shape ring" style="border-color:var(--mint);width:200px;height:200px;right:-90px;top:-60px"></div>`]] : []),
  ['var(--sun)', '#141006', `<div class="lead">Showed up on</div><div class="mega">${W.activeDays}</div><h2>days.</h2><p>Longest run: <b>${W.streak} days in a row</b>. Biggest day: <b>${date(W.busiestDay[0])}</b>, with ${f(W.busiestDay[1])} prompts.</p><div class="cal">${cal}</div>`,
   `<div class="shape" style="background:var(--coral);width:160px;height:160px;right:-50px;top:70px"></div>`],
@@ -67,7 +67,7 @@ const C = [
   `<div class="shape" style="background:var(--pink);width:150px;height:150px;left:-60px;top:70px"></div>`]] : []),
  ...(W.models.length ? [['var(--night)', 'var(--pink)', `<div class="lead" style="color:#fff">Main model</div><div class="mega sm">${esc(model(W.models[0][0]))}</div><p style="color:#fff">It answered <b>${f(W.models[0][1])} times</b>.</p><div style="color:#fff">${list(W.models.slice(1, 5).map(([m, v]) => [model(m), v]), f)}</div>`,
   `<div class="shape" style="background:var(--cobalt);width:260px;height:260px;right:-130px;top:-90px"></div>`]] : []),
- ...(W.jobs ? [['var(--night)', 'var(--lime)', `<div class="lead" style="color:#fff">The helpers</div><div class="mega">${f(W.jobs)}</div><h2>jobs handed to ${esc(W.jobsAgent)}.</h2><p style="color:#fff">Not typed by hand: ${W.driven.length == 1 ? esc(W.driven[0].name) : 'your other tools'} briefed it in the background${W.images ? `. Along the way, <b>${f(W.images)} images</b> were generated` : ''}.</p>`,
+ ...(W.jobs ? [['var(--night)', 'var(--lime)', `<div class="lead" style="color:#fff">The helpers</div><div class="mega">${f(W.jobs)}</div><h2>jobs handed to ${esc(W.jobsAgent)}.</h2><p style="color:#fff">Not typed by hand: ${W.driven.filter(a => a.name !== W.jobsAgent).map(a => esc(a.name)).join(' and ') || 'a script'} briefed it in the background${W.images ? `. Along the way, <b>${f(W.images)} images</b> were generated` : ''}.</p>`,
   `${dots(160, Math.min(160, Math.round((W.images || W.jobs) / 4)))}<div class="shape" style="background:var(--lime);width:170px;height:170px;right:-60px;top:70px"></div>`]] : []),
  ...(W.code ? [['var(--cobalt)', '#fff', `<div class="lead">Shipped</div><div class="mega">${f(W.code.commits)}</div><h2>commits in ${f(W.code.repos)} repos.</h2><p><b>${Math.round(W.code.aiShare * 100)}%</b> credit an AI agent as co-author. Longest commit streak: <b>${W.code.longestStreak} days</b>.</p>${list((W.code.top || []).map(r => [r.name, r.commits]), f, 0)}`,
   `<div class="shape" style="background:var(--mint);width:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;height:${Math.round(60 + 160 * Math.min(1, W.code.aiShare))}px;right:-50px;top:60px"></div>`]] : []),
