@@ -4,7 +4,7 @@ Your year of building with AI, told as a tap-through story, with head-to-head sc
 
 **See one: [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com)** · **Make yours: [yearwrapped.thonbo.com/make.html](https://yearwrapped.thonbo.com/make.html)**
 
-- **One prompt, no script.** You paste a prompt into your own coding agent. It counts your local history with its own short code, and shows you what it runs. There is nothing to download or install.
+- **One prompt, no script.** You paste a prompt into your own coding agent. It counts your local history with its own short code, shows you what it runs, then compares you with someone else's wrapped.json itself. There is nothing to download or install.
 - **Any agent, any model.** The prompt covers Claude Code and Codex and tells the agent to count any other AI tool it can find history for.
 - **Open format.** The result is a plain `wrapped.json` with counts only ([schema](site/schema/v1), [example](site/wrapped.json)). No prompt text, commit messages, file contents or paths.
 - **Nothing uploaded.** You watch it by dropping the file on the site. It's read inside your browser.
@@ -17,7 +17,7 @@ Copy the prompt from [yearwrapped.thonbo.com/make.html](https://yearwrapped.thon
 2. read your local history and write `wrapped.json`;
 3. show your top projects, repos and agents by name and ask which to hide (clients usually), before you share anything.
 
-Then open [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com) and drop the file on it to watch it, or open [`/vs.html`](https://yearwrapped.thonbo.com/vs.html) and drop it there to go head to head with the author.
+It then fetches the author's `wrapped.json` (data only), scores the two of you row by row in the chat, and saves `head-to-head.md`. To compare with a friend instead, swap the `COMPARE WITH` line for their link. Prefer a page? Drop your `wrapped.json` on [yearwrapped.thonbo.com](https://yearwrapped.thonbo.com) for the story, or on [`/vs.html`](https://yearwrapped.thonbo.com/vs.html) for the scoreboard.
 
 In Claude Code you can also install the same instructions as a skill and type `/wrapped`:
 

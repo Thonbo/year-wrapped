@@ -28,12 +28,12 @@ function challenge(W) {
   page.innerHTML = `<div class="hero"><div class="c1"></div><div class="k">Year Wrapped · ${W.year} · head to head</div>
    <h1>You vs ${nb}.</h1><p>${nb}: ${f(W.prompts)} prompts to AI agents, ${W.activeDays} active days and a ${W.streak}-day streak. Your move.</p></div>
    <div class="panel"><h2>Get your score</h2><ol>
-   <li><b>1. Give your coding agent the prompt.</b> Paste it into Claude Code, Codex or any agent that can read files on your computer. It counts your local history with its own code, asks which project names to hide, and writes a wrapped.json. There is no script to download, and nothing is uploaded.
+   <li><b>1. Give your coding agent the prompt.</b> Paste it into Claude Code, Codex or any agent that can read files on your computer. It counts your local history with its own code, makes your wrapped.json, then fetches ${nb}'s and scores the two of you itself, right in the chat. No script to download, nothing uploaded.
      <pre><span class="cmd">${esc(PROMPT_SHORT)}</span><button class="copy">Copy full prompt</button></pre></li>
-   <li><b>2. Then drop your wrapped.json here.</b> It's read in your browser and never leaves it.
+   <li><b>2. Prefer to see it as a page?</b> Drop your wrapped.json here for the scoreboard. It's read in your browser and never leaves it.
      <div class="drop" id="drop">Drop wrapped.json, or click to choose</div></li>
    </ol><div class="actions"><a class="btn ghost" style="color:#fff" href="${SITE}">Watch ${nb}'s Wrapped</a></div></div>`;
-  const c = page.querySelector('.copy'); c.onclick = () => WR.copyPrompt(c);
+  const c = page.querySelector('.copy'); c.onclick = () => WR.copyPrompt(c, WR.param('b'));
   page.querySelector('#drop').onclick = async () => { const j = await WR.pickFile(); if (j) { A = j; draw(); } };
 }
 

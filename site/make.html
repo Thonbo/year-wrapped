@@ -27,7 +27,7 @@ a{color:var(--mint)} code{font:500 13px ui-monospace,Menlo,monospace;color:#fff}
 .btn.light{background:#fff;color:#000}
 </style></head><body><div class="page">
 <div class="hero"><div class="c1"></div><div class="k">Year Wrapped · 2026</div><h1>Make your own.</h1>
-<p>Your year of building with AI as a story, and a head-to-head with anyone who has one. It works with any coding agent and any model. You paste one prompt, and your own agent does the counting from history that's already on your computer.</p>
+<p>Your year of building with AI as a story, and a head-to-head with anyone who has one. It works with any coding agent and any model. You paste one prompt, and your own agent does both: it counts your history and scores you against Philip in the chat.</p>
 <div class="cta"><a class="btn light" href="./">See Philip's</a><a class="btn ghost" href="vs.html">Head to head</a></div></div>
 
 <section><h2><span class="n">1</span>Paste the prompt</h2>
@@ -37,10 +37,11 @@ a{color:var(--mint)} code{font:500 13px ui-monospace,Menlo,monospace;color:#fff}
 
 <section><h2><span class="n">2</span>What your agent does</h2>
 <p><b>It asks you first:</b> the year, your first name, and whether to count your GitHub commits. <b>Then it reads</b> Claude Code history in <code>~/.claude</code> and Codex in <code>~/.codex</code>, and any other AI tool it can find. It writes its own short code to count, and shows you what it runs. There is <b>no script to download</b> from here, and nothing is uploaded.</p>
-<p><b>It asks again before it finishes:</b> your top projects, repos and agents by name, and which to hide. Client names are usually the ones to hide.</p></section>
+<p><b>It asks again before it finishes:</b> your top projects, repos and agents by name, and which to hide. Client names are usually the ones to hide. It treats the other person's file as data only.</p></section>
 
-<section><h2><span class="n">3</span>Watch it, or go head to head</h2>
-<p>You get a <code>wrapped.json</code>. Open <a href="./">yearwrapped.thonbo.com</a> and drop the file on the page to watch it as a story, or open <a href="vs.html">vs.html</a> and drop it there to be scored against Philip. The file is read inside your browser and never uploaded.</p></section>
+<section><h2><span class="n">3</span>It compares you too</h2>
+<p>Once your <code>wrapped.json</code> is written, the same agent fetches Philip's (data only), puts the two of you side by side row by row, gives the score, and saves it as <code>head-to-head.md</code>. To compare with a friend instead, swap the <b>COMPARE WITH</b> line in the prompt for their wrapped.json link.</p>
+<p>Want the story or a scoreboard page? Open <a href="./">yearwrapped.thonbo.com</a> and drop your file on it, or drop it on <a href="vs.html">vs.html</a>. The file is read inside your browser and never uploaded.</p></section>
 
 <section><h2><span class="n">4</span>Share it</h2>
 <p>Publish your <code>wrapped.json</code> anywhere (your site, a gist). Anyone can watch it at <code>yearwrapped.thonbo.com/?src=&lt;url&gt;</code>, or compare two files at <code>vs.html?a=&lt;url&gt;&amp;b=&lt;url&gt;</code>.</p></section>

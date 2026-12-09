@@ -79,8 +79,15 @@ window.WR = (() => {
     const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = t, 1600);
   }
   // The prompt people paste into their own agent: the full, self-contained text of /prompt.txt.
-  const PROMPT_SHORT = 'Make my Year Wrapped: read my local AI history, count only, upload nothing, write wrapped.json, then I drop it on yearwrapped.thonbo.com.';
-  async function getPrompt() { for (const base of [here, SITE]) { try { const r = await fetch(base + 'prompt.txt'); if (r.ok) return await r.text(); } catch (e) {} } return 'Read https://yearwrapped.thonbo.com/llms.txt and follow it to make my Year Wrapped.'; }
-  async function copyPrompt(btn) { return copy(await getPrompt(), btn); }
+  const PROMPT_SHORT = 'Make my Year Wrapped from my local AI history (counts only, nothing uploaded) and put me head to head with Philip. You do both, in the chat.';
+  const DEFAULT_OTHER = "COMPARE WITH: https://yearwrapped.thonbo.com/wrapped.json (Philip's).";
+  async function getPrompt(otherUrl) {
+    let t = '';
+    for (const base of [here, SITE]) { try { const r = await fetch(base + 'prompt.txt'); if (r.ok) { t = await r.text(); break; } } catch (e) {} }
+    if (!t) return 'Read https://yearwrapped.thonbo.com/llms.txt and follow it to make my Year Wrapped and put me head to head with Philip.';
+    if (otherUrl && /^https?:\/\//.test(otherUrl)) t = t.replace(DEFAULT_OTHER, 'COMPARE WITH: ' + otherUrl + ' (the person who sent me this challenge).');
+    return t;
+  }
+  async function copyPrompt(btn, otherUrl) { return copy(await getPrompt(otherUrl), btn); }
   return { SITE, here, fetchJson, readFile, pickFile, onDrop, param, normalize, getPrompt, copyPrompt, PROMPT_SHORT, f, short, hr, model, DAYS, MONTHS, date, esc, persona, copy };
 })();

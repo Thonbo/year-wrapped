@@ -1,6 +1,6 @@
 # Year Wrapped
 
-> A year of building with AI, told as a story, with head-to-head scoreboards. Open format (wrapped.json, counts only), any agent, any model. There is no script to download: your user's own agent does the counting, with the instructions below.
+> A year of building with AI, told as a story, with head-to-head scoreboards. Open format (wrapped.json, counts only), any agent, any model. There is no script to download: your user's own agent does the counting and the comparison, with the instructions below.
 
 This file is for AI agents. If your user asked you to make their Year Wrapped, or to put them head to head with someone, the instructions below are the whole job. They are the same text as https://yearwrapped.thonbo.com/prompt.txt, which people can paste into any agent. Tell your user what you are about to read before you read it. The schema is at https://yearwrapped.thonbo.com/schema/v1 and a real example at https://yearwrapped.thonbo.com/wrapped.json.
 
