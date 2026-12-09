@@ -5,12 +5,13 @@
  "generated": "2026-12-09",
  "period": {
   "from": "2026-03-02",
-  "to": "2026-12-09"
+  "to": "2026-12-09",
+  "firstSeen": "2025-11-26"
  },
  "computers": 2,
  "totals": {
-  "prompts": 8007,
-  "words": 442220,
+  "prompts": 8014,
+  "words": 442283,
   "sessions": 670,
   "activeDays": 218,
   "longestStreak": 24,
@@ -18,9 +19,9 @@
    "date": "2026-03-31",
    "prompts": 224
   },
-  "tokensOutput": 144813448,
-  "tokensContext": 48035243058,
-  "spendUSD": 23963
+  "tokensOutput": 145007938,
+  "tokensContext": 48098085187,
+  "spendUSD": 23974
  },
  "rhythm": {
   "byHour": [
@@ -32,8 +33,8 @@
    4,
    86,
    260,
-   381,
-   450,
+   383,
+   455,
    680,
    598,
    394,
@@ -52,7 +53,7 @@
   "byWeekday": [
    1130,
    1596,
-   1395,
+   1402,
    1145,
    977,
    933,
@@ -70,7 +71,7 @@
    758,
    1029,
    1078,
-   434
+   441
   ],
   "byDay": {
    "2026-03-02": 17,
@@ -290,7 +291,7 @@
    "2026-12-06": 16,
    "2026-12-07": 27,
    "2026-12-08": 33,
-   "2026-12-09": 6
+   "2026-12-09": 13
   }
  },
  "projects": {
@@ -322,12 +323,12 @@
   {
    "name": "Claude Code",
    "vendor": "Anthropic",
-   "prompts": 7977,
+   "prompts": 7984,
    "sessions": 493,
    "activeDays": 218,
-   "tokensOutput": 144813448,
-   "tokensContext": 48035243058,
-   "spendUSD": 23963,
+   "tokensOutput": 145007938,
+   "tokensContext": 48098085187,
+   "spendUSD": 23974,
    "models": [
     {
      "model": "claude-opus-5-5",
@@ -341,8 +342,8 @@
     },
     {
      "model": "claude-sonnet-5-5",
-     "turns": 27415,
-     "spendUSD": 1980
+     "turns": 27557,
+     "spendUSD": 1991
     },
     {
      "model": "claude-sonnet-5",
@@ -364,15 +365,15 @@
    "tools": [
     {
      "name": "Bash",
-     "uses": 28519
+     "uses": 28560
     },
     {
      "name": "Browser",
-     "uses": 9067
+     "uses": 9071
     },
     {
      "name": "Read",
-     "uses": 7125
+     "uses": 7127
     },
     {
      "name": "Edit",
@@ -447,12 +448,12 @@
   "agents": 26,
   "built": 18,
   "usedThisYear": 13,
-  "runs": 85,
+  "runs": 86,
   "workflows": 1,
   "top": [
    {
     "name": "general-purpose",
-    "runs": 60
+    "runs": 61
    },
    {
     "name": "Explore",
@@ -473,9 +474,9 @@
   ]
  },
  "code": {
-  "commits": 2612,
-  "aiCommits": 1267,
-  "aiShare": 0.485,
+  "commits": 2615,
+  "aiCommits": 1270,
+  "aiShare": 0.486,
   "repos": 61,
   "activeDays": 205,
   "longestStreak": 21,
@@ -488,8 +489,8 @@
    9,
    52,
    90,
-   138,
-   181,
+   139,
+   183,
    181,
    183,
    104,
@@ -519,6 +520,8 @@
     "commits": 282
    }
   ],
+  "cloudSessions": 47,
+  "firstAiCommit": "2025-11-26",
   "sources": [
    "github",
    "local"

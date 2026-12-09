@@ -18,13 +18,14 @@ B. Codex: ~/.codex/sessions/**/rollout-*.jsonl. The first line is session_meta. 
 C. Any other AI tool you can find local history for (Cursor, Gemini CLI, Copilot, Aider and so on): the same kind of counts, using only fields you can really count.
 D. Agents I built: the .md files in ~/.claude/agents and in each project's .claude/agents.
 E. Git, only if I said yes: in my code folders and in the folders you found above, run git log --all for the year. Count my commits and commits authored by AI agents, no bots. aiCommits = authored by, or "Co-Authored-By", an AI agent.
+   Also: cloudSessions = distinct branches named claude/... in those repos (Claude Code on the web makes one per session; with GitHub on, include my repos that are not on this computer). firstAiCommit = the date of the earliest commit written by or crediting an AI agent, in any year. period.firstSeen = the earlier of my first prompt and firstAiCommit. If it is earlier than my first prompt, tell me that my local history starts later than my AI use.
 
 OUTPUT
 Write wrapped.json in the current folder, in exactly this shape. Use null or 0 for anything you could not count. Never invent numbers.
 {
   "$schema": "https://yearwrapped.thonbo.com/schema/v1",
   "name": "<first name>", "year": 2026, "generated": "YYYY-MM-DD",
-  "period": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "computers": 1,
+  "period": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "firstSeen": "YYYY-MM-DD"}, "computers": 1,
   "totals": {"prompts": 0, "words": 0, "sessions": 0, "activeDays": 0, "longestStreak": 0,
              "busiestDay": {"date": "YYYY-MM-DD", "prompts": 0},
              "tokensOutput": 0, "tokensContext": 0, "spendUSD": 0},
@@ -32,6 +33,7 @@ Write wrapped.json in the current folder, in exactly this shape. Use null or 0 f
              "byDay": {"YYYY-MM-DD": prompts}},
   "projects": {"count": 0, "top": [{"name": "...", "prompts": 0}]},
   "code": {"commits": 0, "aiCommits": 0, "aiShare": 0.0, "repos": 0, "activeDays": 0, "longestStreak": 0,
+           "cloudSessions": 0, "firstAiCommit": "YYYY-MM-DD",
            "byHour": [24 numbers], "top": [{"name": "...", "commits": 0}], "sources": ["local"]},
   "crew": {"agents": 0, "built": 0, "usedThisYear": 0, "runs": 0, "workflows": 0,
            "top": [{"name": "...", "runs": 0}]},

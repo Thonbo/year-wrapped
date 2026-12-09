@@ -48,6 +48,7 @@ window.WR = (() => {
       jobs: agents.reduce((s, a) => s + (a.backgroundJobs || 0), 0), jobsAgent: jobsAgent ? jobsAgent.name : '',
       images: agents.reduce((s, a) => s + (a.images || 0), 0),
       code: j.code || null,
+      firstSeen: j.period?.firstSeen || null,
       driven: agents.filter(a => a.role ? a.role !== 'helper' : (a.prompts || 0) > 0),
       helpers: agents.filter(a => a.role ? a.role === 'helper' : !(a.prompts > 0)),
       crew: j.crew || null,
@@ -63,6 +64,7 @@ window.WR = (() => {
     : /^claude-/.test(m) ? m.replace('claude-', '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1').replace(/^./, c => c.toUpperCase()) : m;
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dateY = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const date = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function persona(W) {
@@ -89,5 +91,5 @@ window.WR = (() => {
     return t;
   }
   async function copyPrompt(btn, otherUrl) { return copy(await getPrompt(otherUrl), btn); }
-  return { SITE, here, fetchJson, readFile, pickFile, onDrop, param, normalize, getPrompt, copyPrompt, PROMPT_SHORT, f, short, hr, model, DAYS, MONTHS, date, esc, persona, copy };
+  return { SITE, here, fetchJson, readFile, pickFile, onDrop, param, normalize, getPrompt, copyPrompt, PROMPT_SHORT, f, short, hr, model, DAYS, MONTHS, date, dateY, esc, persona, copy };
 })();

@@ -42,6 +42,14 @@
       "null"
      ],
      "format": "date"
+    },
+    "firstSeen": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "date",
+     "description": "Earliest evidence of AI use, any year: the first prompt or the first AI-credited commit. Earlier than period.from when local history starts later."
     }
    }
   },
@@ -233,6 +241,18 @@
        "github"
       ]
      }
+    },
+    "cloudSessions": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Claude Code on the web sessions: distinct branches named claude/..."
+    },
+    "firstAiCommit": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "date"
     }
    }
   },
